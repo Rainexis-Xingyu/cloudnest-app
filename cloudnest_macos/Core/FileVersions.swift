@@ -221,9 +221,11 @@ final class FileVersionState {
             catch { clearHistory(); self.error = "上传已完成，版本列表暂未刷新。请刷新后继续。" }
             return true
         case .failed:
+            notice = nil
             error = job.error
             clearHistory()
         case .cancelled:
+            error = nil
             notice = "版本上传已取消。"
         default: break
         }

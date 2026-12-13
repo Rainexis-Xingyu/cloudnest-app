@@ -1,0 +1,334 @@
+{
+  "schema": 1,
+  "date_utc": "2026-12-13",
+  "published_code_base": "5d5cc80e1f01f4ef92908eda851cee21305dc95b",
+  "local_head_at_start": "a754e02b68f588e3c2f144ec2176e845f6112061",
+  "source": {
+    "selected_inputs": 633,
+    "manifest_sha256": "313663d756b4b2b881b2eebcb92ea4a9bbdb1ca93646afd8d86521ffc8f20e92",
+    "uncommitted_manual_fixture_sha256": "2f3996234b8243aca631752214e89642007a869e6863f54c4ee5f00156353133",
+    "unchanged_through_fixture_exit": true,
+    "selection_scope": "Tracked Go/Swift/C/H/SQL and Go modules, plus native build/backend runners; not compiler or complete dependency provenance."
+  },
+  "fixture": {
+    "exit_code": 1,
+    "case_seconds": 2822.65,
+    "package_seconds": 2823.3,
+    "ended_utc": "2026-12-13T16:40:49.752614+00:00",
+    "cleanup": {
+      "forced_stop": false,
+      "stopped": true,
+      "utc": "2026-12-13T16:40:49.199764Z"
+    },
+    "models_indexed_supported": 14,
+    "unsupported_mov": 1,
+    "embedding_digests": [
+      "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d"
+    ],
+    "vision_digests": [
+      "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e"
+    ]
+  },
+  "gui_observations": [
+    {
+      "utc": "2026-12-13T15:58:50.540039+00:00",
+      "steps": [
+        1,
+        2
+      ],
+      "observations": [
+        "Actual native pinned-TLS sign-in to private HTTPS server succeeded",
+        "Created G11 Final Demo folder",
+        "Uploaded 46 byte Upload from Finder.txt using NSOpenPanel",
+        "Preview.txt and upload selected together; inspector showed 2 items",
+        "Filter Project cleared selection/inspector and disabled download",
+        "Actual Quick Look displayed 78 byte backend text"
+      ],
+      "limits": [
+        "This run used NSOpenPanel; earlier cross-application drag evidence remains separate."
+      ]
+    },
+    {
+      "utc": "2026-12-13T16:09:34.721733+00:00",
+      "steps": [
+        4,
+        8
+      ],
+      "observations": [
+        "Main GUI uploaded 46-byte v3 against base2",
+        "Stale owner GUI retained base2; restore1 rejected, rows cleared, write/download disabled until refresh",
+        "Main GUI restored original v1 as v4 with 4 preserved rows",
+        "Migration query returned Alice Project Atlas only, no Bob private Atlas",
+        "Invoice query returned actual laptop/CNY5999/IP OCR",
+        "IP configuration intent returned Node configuration.toml only",
+        "Synthetic last-year coastline query returned Scene A only; Scene B unknown date/C forest/D current year excluded"
+      ],
+      "provider_fault": "Private model proxy 503 marker enabled now; shared Ollama remains running."
+    },
+    {
+      "utc": "2026-12-13T16:10:18.004397+00:00",
+      "step": 9,
+      "observations": [
+        "Private proxy503 caused GUI keyword-only warning; Atlas still found via keyword, Bob private file absent",
+        "Actual GUI rebuilt Atlas; refresh showed waiting retry and explicit model-unavailable message"
+      ],
+      "provider_fault": "Removed own proxy marker; shared Ollama was never stopped."
+    },
+    {
+      "utc": "2026-12-13T16:13:55.431500+00:00",
+      "steps": [
+        9,
+        10,
+        11
+      ],
+      "observations": [
+        "GUI model recovery returned hybrid search and current Atlas index",
+        "GUI preview token redacted, save config2 separate from deploy",
+        "Deploy/stop/start actual succeeded receipts, TCP refusal on stop",
+        "All three random-path nonce responses passed before and after owned Agent process normal restart; HTTPS CA and example.com SNI verified",
+        "forget_config submitted via actual API; GUI displayed succeeded/ok, reservations3->0, TCP refused"
+      ],
+      "limits": [
+        "No native forget button is claimed.",
+        "Auxiliary status probe first guessed nonexistent agent-status route and failed JSON parsing; corrected to documented /status. No product failure was inferred."
+      ]
+    },
+    {
+      "utc": "2026-12-13T16:14:29.889917+00:00",
+      "step": 11,
+      "observations": [
+        "After forget succeeded, restarted same owned replacement Agent from persisted state",
+        "GUI start command f37ea45332122e259a184fc13dde7652 failed explicitly with config_invalid"
+      ],
+      "cleanup": "Requested wrapper stop marker; its owned child must be joined before fixture shutdown."
+    },
+    {
+      "utc": "2026-12-13T16:18:11.526767+00:00",
+      "step": 5,
+      "observations": [
+        "Bob initially had only 2 private files",
+        "Alice UI granted Preview read; Bob saw third file",
+        "Actual Bob version upload denied and cleared version UI; queued notice stayed beside error, retained as product UX issue",
+        "Alice UI promoted read/write; Bob resumed same failed transfer and published Preview version2",
+        "Alice UI revoked access; reopening Bob file list returned2 private files and cleared old selection"
+      ]
+    }
+  ],
+  "transfers": {
+    "bytes": 67109037,
+    "sha256": "fbbf08add8c190788547ee20a8a7a00a373a8f3080c521d5078390941582026a",
+    "upload_checkpoint": {
+      "id": "42B51C96-B509-4E4A-BA1D-E0FFDECDD140",
+      "name": "Final resume.bin",
+      "phase": "paused",
+      "confirmedBytes": 4194304,
+      "totalBytes": 67109037,
+      "epoch": 3,
+      "revision": 12,
+      "normal_quit_process_absent": true,
+      "utc": "2026-12-13T16:01:39.975507+00:00"
+    },
+    "download_checkpoint": {
+      "id": "CB21DA2B-F3C3-4FA6-BFC6-541337F05A4A",
+      "name": "Final verified.bin",
+      "phase": "paused",
+      "confirmedBytes": 8388608,
+      "totalBytes": 67109037,
+      "downloadedChunks": [
+        "2b07811057df887086f06a67edc6ebf911de8b6741156e7a2eb1416a4b8b1b2e",
+        "2b07811057df887086f06a67edc6ebf911de8b6741156e7a2eb1416a4b8b1b2e"
+      ],
+      "etag": "\"sha256-fbbf08add8c190788547ee20a8a7a00a373a8f3080c521d5078390941582026a\"",
+      "revision": 6,
+      "normal_quit_process_absent": true,
+      "utc": "2026-12-13T16:18:11.525691+00:00"
+    },
+    "ranges": [
+      {
+        "etag": "\"sha256-fbbf08add8c190788547ee20a8a7a00a373a8f3080c521d5078390941582026a\"",
+        "if_range": "",
+        "path": "/api/files/20/download",
+        "range": "bytes=0-",
+        "status": 206,
+        "utc": "2026-12-13T16:17:56.363353Z",
+        "written_bytes": 12075008
+      },
+      {
+        "etag": "\"sha256-fbbf08add8c190788547ee20a8a7a00a373a8f3080c521d5078390941582026a\"",
+        "if_range": "\"sha256-fbbf08add8c190788547ee20a8a7a00a373a8f3080c521d5078390941582026a\"",
+        "path": "/api/files/20/download",
+        "range": "bytes=8388608-",
+        "status": 206,
+        "utc": "2026-12-13T16:21:42.296061Z",
+        "written_bytes": 58720429
+      }
+    ],
+    "both_completed_in_real_gui": true,
+    "final_bytes_and_hash_match": true
+  },
+  "frp_probes": [
+    {
+      "utc": "2026-12-13T16:11:59.248153+00:00",
+      "stage": "initial-deploy",
+      "nonce": "/g11-581825558d224a1d8f8366997997ea47",
+      "ports": {
+        "control": 56161,
+        "http": 56162,
+        "https": 56163,
+        "tcp": 56164,
+        "upstream_http": 56159,
+        "upstream_https": 56160
+      },
+      "results": {
+        "tcp": {
+          "status": 200,
+          "exact_nonce": true,
+          "tls_verified_sni": false
+        },
+        "http": {
+          "status": 200,
+          "exact_nonce": true,
+          "tls_verified_sni": false
+        },
+        "https": {
+          "status": 200,
+          "exact_nonce": true,
+          "tls_verified_sni": true
+        }
+      }
+    },
+    {
+      "utc": "2026-12-13T16:12:23.788393+00:00",
+      "stage": "GUI-stop",
+      "tcp_refused": true
+    },
+    {
+      "utc": "2026-12-13T16:12:59.171428+00:00",
+      "stage": "after-GUI-start",
+      "nonce": "/g11-d81d12946dcd4083be3fdf3a2393009d",
+      "ports": {
+        "control": 56161,
+        "http": 56162,
+        "https": 56163,
+        "tcp": 56164,
+        "upstream_http": 56159,
+        "upstream_https": 56160
+      },
+      "results": {
+        "tcp": {
+          "status": 200,
+          "exact_nonce": true,
+          "tls_verified_sni": false
+        },
+        "http": {
+          "status": 200,
+          "exact_nonce": true,
+          "tls_verified_sni": false
+        },
+        "https": {
+          "status": 200,
+          "exact_nonce": true,
+          "tls_verified_sni": true
+        }
+      }
+    },
+    {
+      "utc": "2026-12-13T16:13:12.862191+00:00",
+      "stage": "after-Agent-process-restart",
+      "nonce": "/g11-3e60e5dfc0494a258afd08f7a93f0533",
+      "ports": {
+        "control": 56161,
+        "http": 56162,
+        "https": 56163,
+        "tcp": 56164,
+        "upstream_http": 56159,
+        "upstream_https": 56160
+      },
+      "results": {
+        "tcp": {
+          "status": 200,
+          "exact_nonce": true,
+          "tls_verified_sni": false
+        },
+        "http": {
+          "status": 200,
+          "exact_nonce": true,
+          "tls_verified_sni": false
+        },
+        "https": {
+          "status": 200,
+          "exact_nonce": true,
+          "tls_verified_sni": true
+        }
+      }
+    }
+  ],
+  "owned_agent_processes": [
+    {
+      "stage": "original-normal-stop",
+      "pid": 4561,
+      "state": "Z",
+      "utc": "2026-12-13T16:13:01.305488+00:00"
+    },
+    {
+      "stage": "replacement-start",
+      "pid": 6018,
+      "utc": "2026-12-13T16:13:01.310286+00:00"
+    },
+    {
+      "stage": "replacement-stop",
+      "pid": 6018,
+      "exit_code": 0,
+      "forced": false,
+      "utc": "2026-12-13T16:13:56.492194+00:00"
+    },
+    {
+      "stage": "replacement-restart",
+      "pid": 6092,
+      "utc": "2026-12-13T16:13:56.496192+00:00"
+    },
+    {
+      "stage": "replacement-stop",
+      "pid": 6092,
+      "exit_code": 0,
+      "forced": false,
+      "utc": "2026-12-13T16:14:30.935702+00:00"
+    }
+  ],
+  "apps_normal_quit_verified": [
+    "Alice",
+    "Bob",
+    "StaleAlice"
+  ],
+  "continuous_14_step_demo_passed": false,
+  "incomplete_steps": {
+    "6": "Viewer read-only root verified and editor role reloaded. Folder confirmation after service expiry failed to connect; editor write/removal not proved in this run.",
+    "7": "Anonymous share not repeated in this run.",
+    "12": "Live Photo not repeated in this run.",
+    "13": "Quota/settings CAS/audit CSV not repeated in this run.",
+    "14": "App processes quit normally and fixture cleaned; GUI logout/old-token/runtime health checks not repeated."
+  },
+  "observed_product_issue": "Failed version upload retains queued notice alongside actual denial. This run predates the two-line fix; subsequent red/green and rebuilt GUI verification are recorded separately in version-feedback-validation.json.",
+  "limits": [
+    "Run used native file panel; previous Finder drag evidence stays separate.",
+    "Loopback FRP only, with actual official binaries; no new public-server acceptance claim.",
+    "Private503 proxy forwards real provider calls otherwise; shared Ollama was not stopped.",
+    "UI tool exceeded its internal round count once and reset. The existing app was reconnected; intermediate actions were inspected before continuing.",
+    "The fixture expired during a long continuation gap. This record is partial and is not an uninterrupted full demonstration.",
+    "Formal G01/G02 reviews remain unread; all PRs remain unmerged."
+  ],
+  "apps": {
+    "Alice": {
+      "bundle_id": "org.cloudnest.macos.native-ui-test.g11.50641092d3b8462b8e72775ebf1029be",
+      "binary_sha256": "511089601abc7534616db1e5f6c59e47d8e1e849d9113bd1ae130a3dc0e2e39e"
+    },
+    "Bob": {
+      "bundle_id": "org.cloudnest.macos.native-ui-test.g11.22c7931335494b4da0cbe14e76915a97",
+      "binary_sha256": "8cf53fd409415fb12f2112e5d8b4838700adac69c5cab788fca15d437a1fd4bd"
+    },
+    "StaleAlice": {
+      "bundle_id": "org.cloudnest.macos.native-ui-test.g11.005f97e98c2c4e6088610c0436691ab6",
+      "binary_sha256": "e61be4dc2ab8d7eb78ca36ba99d18815b79300e0083c0aa97be5f2f7f6c7d0e9"
+    }
+  }
+}

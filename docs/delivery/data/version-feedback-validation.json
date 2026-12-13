@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "utc": "2026-12-13T23:35:57.354346+00:00",
+  "source_sha256": {
+    "cloudnest_macos/Core/FileVersions.swift": "6c664c194f18f67e1b0267795e65ab69c31582a84dc29a2bf9550d343d163673",
+    "cloudnest_macos/Tests/RealBackendVersionUploadTests.swift": "1eec08c2801860a88cf55b1e81f64646041663cc4b2f2f17142957c9d9650d00",
+    "cloudnest_go/integration/macos_ui_test.go": "2f3996234b8243aca631752214e89642007a869e6863f54c4ee5f00156353133"
+  },
+  "app_binary_sha256": "99edec99657f948e767f5f32191b0e6f67a4c661d4ac11b5a60fa20a3d43747e",
+  "gui": {
+    "actual_read_only_upload_denied_http": 403,
+    "queued_notice_absent_after_failure": true,
+    "version_rows_cleared": true,
+    "write_download_controls_disabled": true,
+    "current_version_retained": 1,
+    "cancel_error_clearing_gui_repeated": false,
+    "normal_quit_process_absent": true
+  },
+  "regression": {
+    "red_issues": [
+      "history.notice == nil",
+      "history.error == nil"
+    ],
+    "red_case_seconds": 12.622,
+    "green_case_seconds": 12.77,
+    "green_go_case_seconds": 29.85,
+    "filter": "TestMacOSClientSession/default-permissions + realBackendVersionUpload",
+    "real_go_https_mysql_redis": true,
+    "cancel_error_clearing_assertion_passed": true
+  },
+  "scope": "Targeted feedback regression; not full continuous demonstration or final CI.",
+  "fixture": {
+    "exit_code": 0,
+    "utc": "2026-12-13T23:35:59.371675+00:00",
+    "source_unchanged": true
+  }
+}

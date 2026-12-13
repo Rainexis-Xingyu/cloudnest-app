@@ -5,12 +5,15 @@ package integration
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/http/httputil"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -80,8 +83,35 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 		rateSetting(t, f, keys[3], "20:00")
 	}
 	aiLive := os.Getenv("CLOUDNEST_NATIVE_UI_AI") == "1"
+	aiFaultMarker := ""
 	if aiLive {
 		f.cfg.AIOllamaBaseURL = "http://127.0.0.1:11434"
+		if os.Getenv("CLOUDNEST_NATIVE_UI_AI_FAULT_PROXY") == "1" {
+			// Only this manual fixture passes through the private proxy. A
+			// marker injects 503 without stopping the shared real model server.
+			aiFaultMarker = filepath.Join(absolute, "model-unavailable")
+			transport := &http.Transport{Proxy: nil}
+			defer transport.CloseIdleConnections()
+			proxy := httputil.NewSingleHostReverseProxy(&url.URL{Scheme: "http", Host: "127.0.0.1:11434"})
+			proxy.Transport = transport
+			provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch r.Method + " " + r.URL.Path {
+				case "GET /api/tags", "POST /api/show", "POST /api/embed", "POST /api/chat", "POST /api/generate":
+				default:
+					http.NotFound(w, r)
+					return
+				}
+				if _, err := os.Stat(aiFaultMarker); err == nil || !errors.Is(err, os.ErrNotExist) {
+					w.Header().Set("Content-Type", "application/json")
+					w.WriteHeader(http.StatusServiceUnavailable)
+					_, _ = io.WriteString(w, `{"error":"private acceptance provider outage"}`)
+					return
+				}
+				proxy.ServeHTTP(w, r)
+			}))
+			defer provider.Close()
+			f.cfg.AIOllamaBaseURL = provider.URL
+		}
 		f.cfg.AIEmbeddingModel = "qwen3-embedding:0.6b"
 		// Real manual acceptance uses the production new-install defaults, not
 		// disposableConfig's one-second provider-failure budget or old 4B
@@ -257,6 +287,9 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 		"password": "disposable-fixture-password", "directory": absolute, "seed_file_id": seed.ID, "upload_source": source,
 		"version_file_id": versioned.ID,
 	}
+	if aiFaultMarker != "" {
+		manifest["ai_fault_marker"] = aiFaultMarker
+	}
 	if auditSeed != nil {
 		var peer model.User
 		if err := f.db.First(&peer, f.bobID).Error; err != nil {
@@ -333,6 +366,55 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 		content := "数据库迁移方案：MySQL 升级前先备份，并验证迁移后的数据一致性。迁移失败时回滚到已验证的备份。"
 		file := f.upload(t, f.alice, "Project Atlas.md", []byte(content))
 		f.upload(t, f.bob, "Private Atlas.md", []byte(content))
+		if corpus := os.Getenv("CLOUDNEST_NATIVE_UI_FINAL_CORPUS"); corpus != "" {
+			info, err := os.Lstat(corpus)
+			if !filepath.IsAbs(corpus) || err != nil || !info.IsDir() || info.Mode().Perm()&0077 != 0 {
+				t.Fatal("final corpus requires a private absolute directory")
+			}
+			// The committed prior acceptance fixes the input hashes; filenames
+			// carry no scene labels. Original metadata removal and synthetic
+			// camera dates are documented in that receipt, never inferred.
+			raw, err := os.ReadFile("../../docs/delivery/data/native-acceptance-20261204.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var receipt struct {
+				Session struct {
+					Inputs []struct {
+						Name   string `json:"name"`
+						Bytes  int64  `json:"bytes"`
+						SHA256 string `json:"upload_sha256"`
+					} `json:"calendar_fixture_provenance"`
+				} `json:"second_session"`
+			}
+			if err := json.Unmarshal(raw, &receipt); err != nil || len(receipt.Session.Inputs) != 4 {
+				t.Fatal("four fixed natural-photo inputs required", err)
+			}
+			seen := map[string]bool{}
+			for _, input := range receipt.Session.Inputs {
+				switch input.Name {
+				case "Scene A.png", "Scene B.png", "Scene C.png", "Scene D.png":
+				default:
+					t.Fatal("invalid fixed photo name")
+				}
+				if seen[input.Name] {
+					t.Fatal("invalid fixed photo name")
+				}
+				seen[input.Name] = true
+				body, err := os.ReadFile(filepath.Join(corpus, input.Name))
+				if err != nil || int64(len(body)) != input.Bytes || fmt.Sprintf("%x", sha256.Sum256(body)) != input.SHA256 {
+					t.Fatal("natural-photo input hash changed", input.Name, err)
+				}
+				f.upload(t, f.alice, input.Name, body)
+			}
+			invoice, err := os.ReadFile("testdata/images/invoice-synthetic.png")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.upload(t, f.alice, "Receipt scan.png", invoice)
+			f.upload(t, f.alice, "Node configuration.toml", []byte("# Synthetic non-secret configuration\nserverAddr = \"192.0.2.42\"\nserverPort = 17000\n"))
+			manifest["ai_corpus_receipt_sha256"] = fmt.Sprintf("%x", sha256.Sum256(raw))
+		}
 		worker := textWorkerWithVision(t, f, f.cfg.AIOllamaBaseURL, f.cfg.AIOCRModel)
 		ctx, cancel := context.WithCancel(t.Context())
 		defer cancel()
@@ -340,6 +422,21 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 			worked, err := worker.Step(ctx)
 			var failure *indexqueue.Failure
 			if err != nil && !(worked && errors.As(err, &failure) && failure.Code == "unsupported_type" && !failure.Retryable) {
+				var failed []struct {
+					FileID   int64  `json:"file_id"`
+					Filename string `json:"filename"`
+					Status   string `json:"status"`
+					Code     string `json:"error_code" gorm:"column:error_code"`
+					Size     int64  `json:"size"`
+				}
+				if queryErr := f.db.Table("ai_index_job j").Joins("JOIN file f ON f.id=j.file_id").
+					Select("j.file_id,f.filename,j.status,j.error_code,f.size").Where("j.status IN ?", []string{"failed", "retry"}).Scan(&failed).Error; queryErr == nil {
+					data, _ := json.MarshalIndent(failed, "", "  ")
+					if writeErr := os.WriteFile(filepath.Join(absolute, "ai-initial-index-failure.json"), data, 0600); writeErr != nil {
+						t.Error("cannot preserve initial index failure metadata", writeErr)
+					}
+					t.Logf("Initial index failures (synthetic fixture only): %+v", failed)
+				}
 				t.Fatal("real UI model indexing required", err)
 			}
 			if !worked {
@@ -354,6 +451,7 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 			t.Fatal(err)
 		}
 		var indexed, unsupported int
+		var initialIndexes []model.AIIndexDocument
 		for _, seeded := range initialFiles {
 			job := readIndex(t, f, seeded.ID)
 			var documents, chunks int64
@@ -384,7 +482,9 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 				t.Fatal("UI image seed lacks actual vision output", seeded.ID)
 			}
 			indexed++
+			initialIndexes = append(initialIndexes, document)
 		}
+		manifest["ai_initial_index_documents"] = initialIndexes
 		manifest["ai_initial_indexed_count"], manifest["ai_initial_unsupported_count"] = indexed, unsupported
 		t.Logf("Initial real model indexing verified: %d supported files published; %d MOV files explicitly unsupported", indexed, unsupported)
 		done := make(chan struct{})
