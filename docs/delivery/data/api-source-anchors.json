@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_head": "01e13f4cd759898446fb6fdca63a5a87cafacd51",
+  "source_head": "caf8c70a1b66cd0b2f3d77d35326ad2d296c5f79",
   "scope": "Git tracked plus nonignored untracked non-test Go files under cloudnest_go plus module files; includes fixtures, platform/tagged files and commands; not a compiler dependency manifest. Existing integration/CI evidence is separately bound to its actual revision. Documentation prose is manually reviewed, not inferred to be behaviorally complete from these hashes.",
   "selection_go_excluding_test_suffix": true,
   "count": 241,
@@ -11,8 +11,8 @@
     "cloudnest_go/cmd/contract-inventory/main.go": "2beeed088a86ba0d60327a28a8e0af7e2a94bfd453f4076b8817c2b9df1f3b61",
     "cloudnest_go/cmd/server/main.go": "7a4167519326c80fce00b29295263d0fe811c0696e329a25354026f2c80d0124",
     "cloudnest_go/cmd/server/maintenance.go": "19473ecd347c605fb0457176e69401b8859992cded97bb4a6ce3c95c940a9fc4",
-    "cloudnest_go/go.mod": "548d0ed9eb9aa96c374be38eab9199f908970eb031d0de0b1a4fa17470ce2999",
-    "cloudnest_go/go.sum": "ed011c719e2dc200fd0adcd84e7c504b36321fa949a1e53e9d77b070e1e181c3",
+    "cloudnest_go/go.mod": "dbf384a802f895ef73adaafb034f730aedb6cb8cafb12049d294aaf65524b18a",
+    "cloudnest_go/go.sum": "fcde12f1d28f1cbc934df80a32d67e5f84b04d03ab06003e1971982356ddfb43",
     "cloudnest_go/internal/agentauth/manager.go": "3bb0b4a951eb23010d1ed7a34ec50e5a680917919c742bfd2303b1bedff37995",
     "cloudnest_go/internal/agentauth/token.go": "a474b2824b1c179e5e86b6de4fa13e19c1e10f694f6923ce1f97d087c8cef4a0",
     "cloudnest_go/internal/agentcommand/diagnostic_views.go": "872c26ca07dc16c899951819aa63ba6b290cc1b419a947afc811fd5c195dde71",
@@ -248,5 +248,5 @@
     "cloudnest_go/model/transfer.go": "3d6af18484ec24edb536e633d1e24fa1df3c3346503478c53bf551d831b266e2"
   },
   "source_worktree_dirty": true,
-  "subsequent_change": "Live Photo insert rereads MySQL defaults inside the original transaction; no route/schema/request changes. Red/green and native evidence separately recorded."
+  "subsequent_change": "Go1.26.12 and x/net0.64.0 security dependency update; required crypto/sys/text versions follow module requirements. Existing Live Photo transactional default-time reload remains. No route, request, response DTO or schema changes."
 }

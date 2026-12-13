@@ -330,5 +330,11 @@
       "bundle_id": "org.cloudnest.macos.native-ui-test.g11.005f97e98c2c4e6088610c0436691ab6",
       "binary_sha256": "e61be4dc2ab8d7eb78ca36ba99d18815b79300e0083c0aa97be5f2f7f6c7d0e9"
     }
+  },
+  "apps_exit_recheck": {
+    "utc": "2026-12-13T23:38:42.503121+00:00",
+    "owned_processes_absent": true,
+    "canonicalized_tmp_aliases": true,
+    "initial_probe_limitation": "Initial exact /tmp comparison missed StaleAlice running under /private/tmp; its sheet was subsequently closed and normal quit verified with both aliases."
   }
 }

@@ -1,5 +1,7 @@
 # 阶段依赖与验收
 
+2026-12-13：新一轮[原生实录](G11-NATIVE-ACCEPTANCE.md)补齐旧窗口版本冲突、模型故障/重试/恢复、Agent 进程重启及跨进程字节；完整单轮仍因中断超时未完成。[版本提示](MACOS-VERSION-FEEDBACK.md)两处状态错误已真实复现、修复并完成新构建 GUI 拒绝场景复验。新 CI 发现 12 月 8 日的五项可达公告，已完成[Go 1.26.12 与 HTTP 依赖更新](GO-1.26.12-SECURITY.md)的本地验证和干净提交的正式结构导出，新 CI 另验。整个 Goal/G11 继续；指定 Review 未读，十二个阶段 PR 均为草稿且未合并。
+
 父提交2b7423b的12项PR原始日志及两条push工作流全部成功：Linux完整410项零跳过/失败634.180s，网络98.595s、AI50项123.651s；双平台原生/Release及全部专项通过，见[收据](VERIFICATION-IO-CI-20261203.json)。新增DMG按后续精确提交独立验收。
 
 2026-12-03（UTC）：[macOS安装镜像](MACOS-DMG.md)新增实际只读DMG校验、挂载App与私有Applications复制的完整清单/严格签名核对，五项拒绝/未挂载设备清理通过。首轮macOS27弃用警告污染plist失败已保留，stdout/stderr分离后真实复验通过。macOS26/27 CI接入同一实际镜像测试，新提交单独验收；没有启动正式入口、替换真实Applications、访问会话钥匙串或进行Apple公证。G10/G11继续，指定Review未读、PR未合并。

@@ -4,7 +4,7 @@
 
 ## 依赖和制品
 
-后端/Agent支持Linux与macOS的amd64/arm64；源码使用Go1.26.11。数据库为MySQL8家族、至少8.0.16，版本迁移核对InnoDB/utf8mb4/外键检查及已知定义；CI使用隔离MySQL8.0，本机实际8.4.13。Redis用于会话/限流，测试Redis7.4；Ollama与业务库独立运行，真实模型见[AI报告](06-ai-report.md)。PDF需受支持的Poppler程序目录，Linux另需原生限制工具；HEIF需单独构建并配置helper。App要求macOS26+及兼容Swift/Xcode，后端/数据库不嵌入App。
+后端/Agent支持Linux与macOS的amd64/arm64；源码使用Go1.26.12。数据库为MySQL8家族、至少8.0.16，版本迁移核对InnoDB/utf8mb4/外键检查及已知定义；CI使用隔离MySQL8.0，本机实际8.4.13。Redis用于会话/限流，测试Redis7.4；Ollama与业务库独立运行，真实模型见[AI报告](06-ai-report.md)。PDF需受支持的Poppler程序目录，Linux另需原生限制工具；HEIF需单独构建并配置helper。App要求macOS26+及兼容Swift/Xcode，后端/数据库不嵌入App。
 
 在源码仓库根目录构建并验证新输出（父目录需存在，输出目录不能已存在）：
 
