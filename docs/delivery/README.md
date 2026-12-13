@@ -8,7 +8,7 @@
 
 基础提交7fdbe204的[精确CI收据](data/foundation-ci.json)已核实12项PR任务与两条push成功。分支创建的父提交另有Go模块DNS失败，新head push首次取消后原样重跑；原记录保留。已[下载并核对正式迁移制品](data/ci-inventory-comparison.json)，没有把只看任务状态称为结构比较。后续文档提交仍单独核查CI。
 
-报告提交a68d390的[12项PR与push收据](data/reports-ci.json)、REST提交01e13f4的[独立CI收据](data/api-ci.json)均已核实成功。[两轮原生实录](../remediation/G11-NATIVE-ACCEPTANCE.md)包括实际模型/三隧道、64 MiB+173字节跨进程恢复、授权/分享/设置/CSV及原始失败；完整单轮连续演示仍开放。实测发现的[绑定时间响应](../remediation/LIVE-PHOTO-CREATE-TIME.md)已补充修复前失败与修复后真实数据库/原生回归，后续新提交CI单独验收。
+报告提交a68d390的[12项PR与push收据](data/reports-ci.json)、REST提交01e13f4的[独立CI收据](data/api-ci.json)均已核实成功。[两轮原生实录](../remediation/G11-NATIVE-ACCEPTANCE.md)包括实际模型/三隧道、64 MiB+173字节跨进程恢复、授权/分享/设置/CSV及原始失败；完整单轮连续演示仍开放。实测发现的[绑定时间响应](../remediation/LIVE-PHOTO-CREATE-TIME.md)已补充修复前失败与修复后真实数据库/原生回归；修复提交5d5cc80的[四条工作流和十二项PR任务](data/native-ci-5d5cc80.json)也已核实通过。本地人工夹具后续改动需独立验收。
 
 | 序号 | 必需交付 | 当前状态 |
 |---|---|---|

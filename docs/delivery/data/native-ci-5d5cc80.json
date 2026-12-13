@@ -1,0 +1,248 @@
+{
+  "schema": 1,
+  "head": "5d5cc80e1f01f4ef92908eda851cee21305dc95b",
+  "base": "a2d60ec7a3d552265c4346decbe343d32fce1a4f",
+  "pr": 12,
+  "verified_utc": "2026-12-13T15:50:46.385194+00:00",
+  "scope": "Exact published commit CI. Local uncommitted manual-fixture additions are excluded. This is not the final continuous GUI demonstration.",
+  "workflow_conclusions": [
+    {
+      "event": "pull_request",
+      "id": 47508801562,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "event": "pull_request",
+      "id": 47508801569,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "event": "push",
+      "id": 47508796191,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "event": "push",
+      "id": 47508796184,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "raw_pr_job_logs_read": 12,
+  "jobs": [
+    {
+      "id": 145639090281,
+      "name": "agent-native",
+      "conclusion": "success",
+      "log_url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/47508801562/job/145639090281",
+      "raw_log_bytes": 36273
+    },
+    {
+      "id": 145639090329,
+      "name": "pdf-native",
+      "conclusion": "success",
+      "log_url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/47508801562/job/145639090329",
+      "raw_log_bytes": 55304
+    },
+    {
+      "id": 145639090333,
+      "name": "build-test",
+      "conclusion": "success",
+      "log_url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/47508801562/job/145639090333",
+      "raw_log_bytes": 1334301
+    },
+    {
+      "id": 145639090342,
+      "name": "vulnerabilities",
+      "conclusion": "success",
+      "log_url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/47508801562/job/145639090342",
+      "raw_log_bytes": 20400
+    },
+    {
+      "id": 145639090362,
+      "name": "workspace-upgrade",
+      "conclusion": "success",
+      "log_url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/47508801562/job/145639090362",
+      "raw_log_bytes": 40698
+    },
+    {
+      "id": 145639090372,
+      "name": "Server and Agent release (macos-latest)",
+      "conclusion": "success",
+      "log_url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/47508801562/job/145639090372",
+      "raw_log_bytes": 28084
+    },
+    {
+      "id": 145639090378,
+      "name": "heif-native",
+      "conclusion": "success",
+      "log_url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/47508801562/job/145639090378",
+      "raw_log_bytes": 53391
+    },
+    {
+      "id": 145639090385,
+      "name": "Server and Agent release (ubuntu-latest)",
+      "conclusion": "success",
+      "log_url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/47508801562/job/145639090385",
+      "raw_log_bytes": 25897
+    },
+    {
+      "id": 145639090398,
+      "name": "model-schema-baseline",
+      "conclusion": "success",
+      "log_url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/47508801562/job/145639090398",
+      "raw_log_bytes": 99289
+    },
+    {
+      "id": 145639090464,
+      "name": "agent-keychain",
+      "conclusion": "success",
+      "log_url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/47508801562/job/145639090464",
+      "raw_log_bytes": 21161
+    },
+    {
+      "id": 145639090369,
+      "name": "macOS client (macos-26)",
+      "conclusion": "success",
+      "log_url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/47508801569/job/145639090369",
+      "raw_log_bytes": 676362
+    },
+    {
+      "id": 145639090428,
+      "name": "macOS client (xcode-27)",
+      "conclusion": "success",
+      "log_url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/47508801569/job/145639090428",
+      "raw_log_bytes": 673959
+    }
+  ],
+  "backend_sections": [
+    {
+      "command": "./scripts/test-integration.sh",
+      "top_level_pass": 411,
+      "skip": 0,
+      "fail": 0,
+      "packages": [
+        "ok  \tcloudenest_go/integration\t644.345s"
+      ]
+    },
+    {
+      "command": "./scripts/test-transfer-network.sh",
+      "top_level_pass": 2,
+      "skip": 0,
+      "fail": 0,
+      "packages": [
+        "ok  \tcloudenest_go/integration\t98.583s"
+      ]
+    },
+    {
+      "command": "./scripts/test-ai-search.sh",
+      "top_level_pass": 50,
+      "skip": 0,
+      "fail": 0,
+      "packages": [
+        "ok  \tcloudenest_go/integration\t124.063s"
+      ]
+    }
+  ],
+  "binding_timestamp_regression": {
+    "case": "TestLivePhotoBindingResponseUsesStoredCreationTime",
+    "passed": true,
+    "seconds": 2.05,
+    "manual_and_automatic": true
+  },
+  "native": {
+    "macos_26": {
+      "integration_seconds": 179.95,
+      "non_utc_seconds": 16.894,
+      "release_build": "success"
+    },
+    "xcode_27": {
+      "integration_seconds": 227.926,
+      "non_utc_seconds": 16.829,
+      "release_build": "success"
+    }
+  },
+  "vulnerability_scope": "govulncheck reports 0 vulnerabilities affecting called code; this is not a claim of exhaustive security review.",
+  "push_job_summaries": [
+    {
+      "run": 47508796191,
+      "id": 145639073967,
+      "name": "agent-keychain",
+      "conclusion": "success"
+    },
+    {
+      "run": 47508796191,
+      "id": 145639074128,
+      "name": "model-schema-baseline",
+      "conclusion": "success"
+    },
+    {
+      "run": 47508796191,
+      "id": 145639074187,
+      "name": "Server and Agent release (macos-latest)",
+      "conclusion": "success"
+    },
+    {
+      "run": 47508796191,
+      "id": 145639074188,
+      "name": "Server and Agent release (ubuntu-latest)",
+      "conclusion": "success"
+    },
+    {
+      "run": 47508796191,
+      "id": 145639074215,
+      "name": "pdf-native",
+      "conclusion": "success"
+    },
+    {
+      "run": 47508796191,
+      "id": 145639074218,
+      "name": "workspace-upgrade",
+      "conclusion": "success"
+    },
+    {
+      "run": 47508796191,
+      "id": 145639074235,
+      "name": "agent-native",
+      "conclusion": "success"
+    },
+    {
+      "run": 47508796191,
+      "id": 145639074250,
+      "name": "heif-native",
+      "conclusion": "success"
+    },
+    {
+      "run": 47508796191,
+      "id": 145639074268,
+      "name": "vulnerabilities",
+      "conclusion": "success"
+    },
+    {
+      "run": 47508796191,
+      "id": 145639074287,
+      "name": "build-test",
+      "conclusion": "success"
+    },
+    {
+      "run": 47508796184,
+      "id": 145639073812,
+      "name": "macOS client (xcode-27)",
+      "conclusion": "success"
+    },
+    {
+      "run": 47508796184,
+      "id": 145639074012,
+      "name": "macOS client (macos-26)",
+      "conclusion": "success"
+    }
+  ],
+  "limitations": [
+    "Push job status summaries were checked; raw push logs were not read.",
+    "G01/G02 formal reviews remain deferred and unread.",
+    "No PR was merged; current Goal and G11 remain active."
+  ]
+}
