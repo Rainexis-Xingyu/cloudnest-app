@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_head": "caf8c70a1b66cd0b2f3d77d35326ad2d296c5f79",
+  "source_head": "28c76db213d01050475e2edef17d3bc7e2f06dd0",
   "scope": "Git tracked plus nonignored untracked non-test Go files under cloudnest_go plus module files; includes fixtures, platform/tagged files and commands; not a compiler dependency manifest. Existing integration/CI evidence is separately bound to its actual revision. Documentation prose is manually reviewed, not inferred to be behaviorally complete from these hashes.",
   "selection_go_excluding_test_suffix": true,
   "count": 241,
@@ -95,7 +95,7 @@
     "cloudnest_go/internal/imageprep/heif.go": "5d189abd19db6e5bc2e89537be88232eff0f911df50216adbb68ff466f3ecda3",
     "cloudnest_go/internal/imageprep/heif_memory_darwin.go": "8c08b3c07fcbbc6b64d0572dd835a1b98ccc46fcc903d8efadc564c3db39c3b7",
     "cloudnest_go/internal/imageprep/heif_memory_linux.go": "d272e523031f85f271556913e7ec77df1e330a1d5689bec525ad0b041f90a692",
-    "cloudnest_go/internal/imageprep/prepare.go": "cc49b068e6af725a9e8998473d374ca133f92a077d5c6df45673e8418d49b8fd",
+    "cloudnest_go/internal/imageprep/prepare.go": "e5d7b8bce1c17c20b66a21f695888d65801436ae2d4c0162faf2a75d3ee4eb53",
     "cloudnest_go/internal/imageprep/source.go": "0b2f7df5c961073907e6a3335636abc32d4fe7736edf2a945402456e7f945058",
     "cloudnest_go/internal/imageprep/tiff.go": "70b5bb55d7397e52c63cb56eeaaca76c9279c06e04aa8388dc269ceeb598c37c",
     "cloudnest_go/internal/imageprep/webp.go": "272746bdff1a994044c410516cdb09bbe7893779176523b469aa8a670a1b7664",
@@ -248,5 +248,5 @@
     "cloudnest_go/model/transfer.go": "3d6af18484ec24edb536e633d1e24fa1df3c3346503478c53bf551d831b266e2"
   },
   "source_worktree_dirty": true,
-  "subsequent_change": "Go1.26.12 and x/net0.64.0 security dependency update; required crypto/sys/text versions follow module requirements. Existing Live Photo transactional default-time reload remains. No route, request, response DTO or schema changes."
+  "subsequent_change": "RGBA/NRGBA 8-bit and 16-bit pixel sampling avoids interface allocations while preserving standard color conversion. No route, request, response DTO or schema changes; no resource deadline or size limit increased. See IMAGE-PREP-PIXELS.md and imageprep-validation-20261214.json."
 }
