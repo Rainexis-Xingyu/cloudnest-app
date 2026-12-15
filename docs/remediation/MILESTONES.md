@@ -1,5 +1,7 @@
 # 阶段依赖与验收
 
+2026-12-15 UTC：[原始需求审计](../delivery/REQUIREMENTS-AUDIT.md)已建立83项实现/证据/边界对照，AI十四项、FRP十四项和十二份材料逐条列出；修正交付报告与问题登记的过时状态。12个阶段PR元数据重新核实均为未合并草稿，#2/#3依赖及G05汇入G06祖先关系正确。时间补丁`eac1822`的[四条工作流及十二项PR原始日志](../delivery/data/creation-receipt-ci-20261215.json)已核实全部成功，完整后端412项零失败/跳过。完整单轮GUI仍未通过，不以需求表存在宣布整个Goal完成。
+
 2026-12-15 UTC：[目录、空间与版本创建回执时间](CREATION-RECEIPT-TIMES.md)已在真实 MySQL 四条路径复现零时间并修复；六项权限/并发/回滚回归、+08:00、原生版本 Core/Go 和 23 包无缓存 race/vet/build 通过。`81540b0` 的[四条工作流、十二项 PR 原始日志](../delivery/data/imageprep-ci-20261214.json)已核实成功；新时间修复 CI 单独验收。最新连续 GUI 部分完成及超时已[归档](G11-NATIVE-ACCEPTANCE.md)，完整单轮及总需求审计继续，指定正式 Review 未读、PR 不合并。
 
 2026-12-14 UTC：`28c76db` 的 12 项 PR 原始日志及两条 push 工作流全部成功，见[安全更新 CI](../delivery/data/go12612-ci-20261214.json)。论文主要页面截图准备中另发现并修复[16 位 PNG 逐像素分配](IMAGE-PREP-PIXELS.md)，同图片实际模型组合索引、色彩回归和完整单元 race/vet/build 通过，资源期限保持；11 张主功能截图已按用户要求保存在桌面。图片新提交 CI 与完整十四步连续演示、总需求审计仍须完成，指定正式 Review 未读、PR 不合并。

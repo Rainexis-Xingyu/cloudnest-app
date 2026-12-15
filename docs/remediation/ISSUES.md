@@ -25,7 +25,7 @@ AI-008 P2（图片预处理，代码修复待新 CI）：论文截图真实组�
 | SEC-017 P1 | config.Load 的 JWT_EXPIRE_HOURS 非数字输入静默回退为 168 小时 | 设置 one-hour，Validate 原先通过 | G01 错误文本/溢出转为无效值，由 Validate 在连接前拒绝 | 修复前测试失败，修复后通过；未设置仍为 168 小时 |
 | CLIENT-001 P2 | 旧 SettingsViewModel 对普通用户也请求需显式授权的权限汇总，并展示管理员操作入口 | 57 路由契约核对；真实 GET settings/permissions 对普通用户 403 | G07/G09 按服务端能力展示；不放宽后端管理员/跨用户边界，冻结 iOS 功能开发 | 新macOS已按实际管理员能力提供[系统设置](MACOS-SETTINGS.md)，普通账号只读、越权拒绝和双账户GUI有证据；冻结iOS保持原兼容边界 |
 | CLIENT-002 P2 | 旧 SettingsViewModel.logout 忽略服务端撤销错误，直接清本地会话 | 静态调用链证据；后端错误已正确返回 503 | G07 保留可重试的远端注销并展示失败状态 | 新 macOS 已实现远端注销失败重试；旧 iOS 冻结 |
-| DEP-001 P1 | 初次 govulncheck 报告 x/net、x/text、quic-go 可达漏洞；旧 Go 标准库另查 | `make vuln`；见 BASELINE | G01 按公告最小升级依赖和工具链，重新构建/扫描 | 已升级；可达/导入包告警 0，另 1 项未调用 OpenPGP 模块告警 |
+| DEP-001 P1 | 初次 govulncheck 报告 x/net、x/text、quic-go 可达漏洞；旧 Go 标准库另查 | `make vuln`；见 BASELINE | G01 按公告最小升级依赖和工具链，重新构建/扫描 | G01初次升级及后续[Go1.26.12安全更新](GO-1.26.12-SECURITY.md)均有独立扫描；历史1项/后续G10的3项未调用模块通告各绑定当时版本，不沿用为今天数量。最新普通扫描零可达不代表全部模块无通告 |
 | DATA-001 P1 | `internal/store/mysql.go:NewMySQL` 每次启动 AutoMigrate，无版本/审核开关 | 审查启动调用链；仅在测试库观察建表 | G01 关闭隐式生产迁移；G06/G10 版本化迁移、备份/回滚演练 | 普通启动不再迁移；G02文件名/存储引用有版本化。G10固定旧版/私有DB恢复通过，037f55b Linux8.0与全部CI已核实；[只读结构审计](SCHEMA-AUDIT.md)新增有界目录/漂移、隐藏定义和并发DDL拒绝并接入恢复比较。基础模型已新增[版本2计划/执行/断点](MODEL-MIGRATIONS.md)及21项真实MySQL专项，生产入口移除AutoMigrate；实际旧二进制复核、新CI、生产副本/凭据恢复和完整演练仍继续 |
 | FILE-001 P1 | `storage/mysql/file_repo.go:HasActiveNameConflict` 根目录 parent_id=0 未含 user_id | 两用户根目录创建同名目录；第二个不应冲突 | G02 对根按所有者作用域，非根按共享父目录；事务并发约束 | 已复现跨用户 409；修复后通过根/共享目录与并发测试，待 G02 PR 审查 |
 | FILE-002 P1 | `service/file_service.go:InitUpload` 不比较声明分片数与计算值 | total_size=10, chunk_size=5, total_chunks=1 | G03 溢出安全计算、数量及每片/总字节校验 | 完成声明总字节、无溢出数量计算与显式数量匹配已实现；G03 已追加精确片长/末片、不可变路径/清单 SHA-256 与入口体积/并发/期限预算；分片/合并的持久临时卷预算已追加，ZIP/缓存及大文件待做 |
@@ -56,11 +56,11 @@ AI-008 P2（图片预处理，代码修复待新 CI）：论文截图真实组�
 | COLLAB-001 P1 | Workspace 成员管理存在；通用文件 ACL 主要用 owner/file_permission，空间角色链路不完整 | 空间 viewer/editor 对文件 CRUD 矩阵；禁止越级授权 | G06 明确空间/文件权限继承和管理员边界 | 新空间角色已接入文件 CRUD，包含撤权、跨空间限制和旧空间兼容，见 [协作权限](G06-COLLABORATION.md) |
 | LIVE-001 P2 | LivePhoto 绑定/解绑/查询存在；并发去重及实际播放未测 | 相同 image/video 并发绑定、跨用户配对与 macOS 播放 | G06/G09 唯一约束/权限与原生预览 | 后端并发、双源权限、审计和迁移已验证；G09已有[原生关联/实际系统播放/解绑](MACOS-PHOTOS.md)与双源撤权验证，不再列为待实现。更多媒体格式/资源仍按G10范围验收 |
 | LOG-001 P1 | 多处 `_ = logOperation`，写操作可能无审计；SQL 日志策略未配置 | 注入日志写失败/数据库故障；确保无密钥与文件正文泄露 | G06 事务审计或可靠 outbox、结构化脱敏日志 | 账号恢复、永久删除、上传完成/对象修复、版本创建/恢复、FRP 配置/映射/设备写入、创建/撤销分享已事务化；新分享审计及应用访问日志不记录分享码；全局设置、个人时段和 AI 设置写入已事务审计并只记录设置键；旧FRP执行路径及其三个忽略审计失败的调用已[移除](FRP-LEGACY-RETIREMENT.md)；HTTP访问日志已有[模板化JSON](HTTP-ACCESS-LOGS.md)，不保留原始路径/方法敏感值；实际MySQL重复键诊断仍回显绑定值已复现，新增[SQL安全JSON日志](SQL-LOG-PRIVACY.md)保留代码/耗时/行数并移除错误原文/SQL，专项及388项完整回归通过，新CI独立核对。其他路径和可靠outbox仍待核对 |
-| ENG-001 P1 | 原仓库无 Go 测试，Swift 测试仅模板 | 基线 go test 全部 no test files | G00 加真实测试/CI；后续随修复扩展 | 首批单元/真实 API 回归已通过；全业务覆盖待后续 |
+| ENG-001 P1 | 原仓库无 Go 测试，Swift 测试仅模板 | 基线 go test 全部 no test files | G00 加真实测试/CI；后续随修复扩展 | 已有23个Go单元包、真实MySQL/Redis/网络/Swift联调、模型与Agent专项及双平台CI，精确来源见[G10验收](G10-ACCEPTANCE.md)和G11后续收据；不再列作仅首批测试，也不称所有业务/环境已穷尽覆盖 |
 | ENG-002 P2 | 已跟踪 dist/main/*.o/xcuserdata | `git ls-files`；检查工作树文件仍在 | G00 取消跟踪并 ignore；历史 patch 需独立核对后归档 | 当前产物已取消跟踪 |
-| ENG-003 P2 | file handler 2165 行、service 1193 行；已有契约与仓储可复用 | 逐功能调用链审查和单元边界 | G02–G06 随业务拆模块，不全盘重写 | 待做 |
+| ENG-003 P2 | file handler 2165 行、service 1193 行；已有契约与仓储可复用 | 逐功能调用链审查和单元边界 | G02–G06 随业务拆模块，不全盘重写 | 已拆上传初始化/分片/控制、版本上传/分页、列表/搜索、文件树/归档等职责，共用contract及独立包；当前handler1591/service1306/repository1458行仍较大，不能称全部消除大文件。按业务边界继续审阅，不以无行为收益的行数重写代替验收 |
 | ENG-004 P1 | 无原有 CI/运行监控/备份恢复演练 | 检查 workflows/部署脚本，执行隔离发布演练 | G00 CI；G10 发布/指标/健康检查/备份恢复 | 已有多平台CI/漏洞检查、实际归档发布、[存活/就绪](OPERATIONAL-HEALTH.md)、SQL/文件与独立凭据恢复演练；Xcode26表达式修复的双平台Release已通过；同head push的遥测同步失败已有独立关口修复与完整原生验证，新CI单独核对。访问/SQL日志已有独立脱敏验证；新增[管理员固定指标/只读监控告警](RUNTIME-METRICS.md)，实际故障与恢复专项通过，完整回归/发布及新CI独立核对。外部投递/日志轮转、多实例聚合和完整安装/公证继续 |
-| MAC-001 P1 | `cloudnest_macos/` 空目录 | 文件清单 | G07–G09 独立原生 SwiftUI/AppKit 应用与 Keychain；无 UIKit 依赖 | G07/G08 原生客户端已接入待审；G09、异常恢复和完整 GUI/资源验收继续 |
+| MAC-001 P1 | `cloudnest_macos/` 空目录 | 文件清单 | G07–G09 独立原生 SwiftUI/AppKit 应用与 Keychain；无 UIKit 依赖 | G07–G10已有独立原生App/Core、实际文件/AI/FRP/协作/分享/媒体/设置/审计、恢复与发布证据，见[G10验收](G10-ACCEPTANCE.md)；G11完整单轮演示未通过，私有入口不替代默认Keychain联合登录或全部显示/辅助功能验收 |
 | ENV-001 P2 | iOS target 26.2，Xcode 无相应平台；模拟器仅 18.6 可用 | xcodebuild 返回 70，destination 不可用 | 保留失败证据；macOS 用可用 SDK 独立验证 | 环境阻塞；非代码编译结论 |
 
 ## 审查边界

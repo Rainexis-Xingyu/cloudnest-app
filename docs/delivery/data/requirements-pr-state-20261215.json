@@ -1,0 +1,175 @@
+{
+  "utc": "2026-12-15 15:16:45 UTC",
+  "scope": "Metadata only; no review submissions, inline threads or review bodies fetched.",
+  "prs": [
+    {
+      "number": 1,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head": "codex/g00-audit-baseline",
+      "head_sha": "4462b749221c521dcb500bc952a6f71138a75c03",
+      "base": "cloudnest",
+      "base_sha": "cbad48baded392fd214150545c5ef861cecc030d",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/pull/1"
+    },
+    {
+      "number": 2,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head": "codex/g01-security-foundation",
+      "head_sha": "588a187cdfb8500874d6059459695fd30e533037",
+      "base": "codex/g00-audit-baseline",
+      "base_sha": "4462b749221c521dcb500bc952a6f71138a75c03",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/pull/2"
+    },
+    {
+      "number": 3,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head": "codex/g02-file-consistency",
+      "head_sha": "a4eaaf0cd9dad56404747f5b62120d6aa94becbc",
+      "base": "codex/g01-security-foundation",
+      "base_sha": "588a187cdfb8500874d6059459695fd30e533037",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/pull/3"
+    },
+    {
+      "number": 4,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head": "codex/g03-transfer-foundation",
+      "head_sha": "a34ba25dc4f851f06dd8042a813547d50f50ad1f",
+      "base": "codex/g02-file-consistency",
+      "base_sha": "a4eaaf0cd9dad56404747f5b62120d6aa94becbc",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/pull/4"
+    },
+    {
+      "number": 5,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head": "codex/g04-ai-indexing",
+      "head_sha": "e5fdfc4f02670e26daa8cb9217f268062b646e97",
+      "base": "codex/g03-transfer-foundation",
+      "base_sha": "a34ba25dc4f851f06dd8042a813547d50f50ad1f",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/pull/5"
+    },
+    {
+      "number": 6,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head": "codex/g05-device-identity",
+      "head_sha": "9d9fafccff0bfddb5af6c1823421655c7796d959",
+      "base": "codex/g03-transfer-foundation",
+      "base_sha": "a34ba25dc4f851f06dd8042a813547d50f50ad1f",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/pull/6"
+    },
+    {
+      "number": 7,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head": "codex/g06-backend-integration",
+      "head_sha": "c16f12cfc4323c3df6c503badadb078d11448ec0",
+      "base": "codex/g04-ai-indexing",
+      "base_sha": "e5fdfc4f02670e26daa8cb9217f268062b646e97",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/pull/7"
+    },
+    {
+      "number": 8,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head": "codex/g07-macos-foundation",
+      "head_sha": "2117db978e4afc07ccc8839ce30ce8dda039c9ae",
+      "base": "codex/g06-backend-integration",
+      "base_sha": "c16f12cfc4323c3df6c503badadb078d11448ec0",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/pull/8"
+    },
+    {
+      "number": 9,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head": "codex/g08-macos-files",
+      "head_sha": "367acccf0fcb34ffc60583139e9b952f6bf2f1da",
+      "base": "codex/g07-macos-foundation",
+      "base_sha": "2117db978e4afc07ccc8839ce30ce8dda039c9ae",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/pull/9"
+    },
+    {
+      "number": 10,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head": "codex/g09-macos-extensions",
+      "head_sha": "dce05f218f263e57577a393442a88679b611b56b",
+      "base": "codex/g08-macos-files",
+      "base_sha": "367acccf0fcb34ffc60583139e9b952f6bf2f1da",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/pull/10"
+    },
+    {
+      "number": 11,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head": "codex/g10-stability",
+      "head_sha": "a2d60ec7a3d552265c4346decbe343d32fce1a4f",
+      "base": "codex/g09-macos-extensions",
+      "base_sha": "dce05f218f263e57577a393442a88679b611b56b",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/pull/11"
+    },
+    {
+      "number": 12,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head": "codex/g11-delivery",
+      "head_sha": "eac182212362f1e530bc33f84fe1725e469757e3",
+      "base": "codex/g10-stability",
+      "base_sha": "a2d60ec7a3d552265c4346decbe343d32fce1a4f",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/pull/12"
+    }
+  ],
+  "g05_head_is_ancestor_of_g06_head": true,
+  "original_pr_ci": [
+    {
+      "number": 1,
+      "head": "4462b749221c521dcb500bc952a6f71138a75c03",
+      "runs": [
+        {
+          "id": 39523513296,
+          "name": "Backend verification",
+          "status": "completed",
+          "conclusion": "failure"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "head": "588a187cdfb8500874d6059459695fd30e533037",
+      "runs": [
+        {
+          "id": 39600283515,
+          "name": "Backend verification",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "original_g00_failure": {
+    "job_id": 118972716532,
+    "job": "vulnerabilities",
+    "raw_log_read": true,
+    "build_test_success": true,
+    "reason": "govulncheck v1.9.0 requires Go >= 1.26.0, runner had Go 1.25.0 with GOTOOLCHAIN=local; scanning did not execute.",
+    "decoded_log_utf8_sha256": "fd2f9164a3f2dc957a7671a10b919c752fb1c031a618a36807b5d2f0f44e4494",
+    "scanner_executed": false
+  },
+  "original_pr_ci_checked_utc": "2026-12-15T15:30:46.442019+00:00"
+}

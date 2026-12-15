@@ -13,3 +13,5 @@
 - Go 1.26.12 下完整 vet/build 和无缓存 race 单元通过，共 23 个有测试包。本次没有重新进行 GUI 或完整十四步演示。
 
 [机器收据](../delivery/data/creation-receipt-times-20261215.json)保留命令、UTC、原始日志摘要和产品/测试文件摘要。修复前后的完整源码输入未在每次执行前后冻结，因而不声称有完整依赖指纹。仅使用一次性 MySQL/Redis；新提交 CI 另行验收，父提交的成功不能代替本次结果。G01/G02 指定正式 Review 仍未读取，PR 不合并。
+
+后续精确提交 `eac182212362f1e530bc33f84fe1725e469757e3` 的[四条工作流与十二项 PR 原始日志](../delivery/data/creation-receipt-ci-20261215.json)全部核实成功。Linux完整412项零失败/跳过，527.048s，新时间四路径用例2.69s；网络2项98.435s、AI协议50项95.852s。macOS26/Xcode27的实际Core/Go、非UTC、Universal Release、归档及DMG/私有安装复制全部执行。原G01会话权限、独立登录及客户端边界三项在完整后端中通过；没有为此读取延后的正式Review。这里仍不证明完整十四步GUI或真实模型质量重跑。
