@@ -1,0 +1,417 @@
+{
+  "schema": 1,
+  "head": "81540b08da3757712c4a66132c42193b76473818",
+  "source_worktree_dirty": true,
+  "dirty_at_start": "?? docs/delivery/data/imageprep-ci-20261214.json\n",
+  "start": "2026-12-14T05:49:37.148135+00:00",
+  "finish": "2026-12-14T06:37:03.384418+00:00",
+  "exit_code": 1,
+  "case_seconds": 2836.64,
+  "package_seconds": 2838.834,
+  "source_binding": {
+    "selected_input_count": 634,
+    "scope": "Original runner tracked Go/Swift/C/H/SQL, modules and two Python helpers; includes legacy files, not compiler dependencies.",
+    "fingerprint": "982159bb6f554019ef4a3ba8214c29cec065f3ef4ca749b9a0739f8ee1f92b22",
+    "source_unchanged": true
+  },
+  "initial_model_index": {
+    "supported_published": 14,
+    "mov_explicitly_unsupported": 1,
+    "embedding": "qwen3-embedding:0.6b",
+    "vision": "qwen3-vl:2b-instruct",
+    "go": "1.26.12",
+    "race": true
+  },
+  "native_sources_unchanged_from": "caf8c70a1b66cd0b2f3d77d35326ad2d296c5f79",
+  "apps": [
+    {
+      "actor": "Alice",
+      "binary_sha256": "f01f00be0f165bbdc5a93592951031365f778555024920a38e54b45383df7b85"
+    },
+    {
+      "actor": "Bob",
+      "binary_sha256": "2067cb12c79b53aab406cebcfdf647a55f7f0ded806e8d77f0f78649427d7947"
+    },
+    {
+      "actor": "Stale Alice",
+      "binary_sha256": "35cfcee589d0bfe6d15545f0c8ff680ffe22985fc765979345cc301c1a3d2c1a"
+    }
+  ],
+  "scope": "One isolated environment, strict pinned private TLS, memory session and own journals. No production Keychain/system-trust joint-login claim.",
+  "steps": {
+    "1": "Actual Alice login; empty password disabled, Tab order. Shipping entry evidence remains independent.",
+    "2": "Created folder; two-file system-panel upload, sorting, multi-selection inspector, continued typed filter and actual Quick Look. Cross-app drag not performed in this run.",
+    "3": "64 MiB+173 upload paused at4MiB, normal app exit, new process/auth resume completed; download paused at8MiB, exit/new process/auth, strong ETag/206 resume and final exact bytes. Final download completion independently verified from journal/file; no final completed-task screenshot.",
+    "4": "GUI append v3; stale v2 restore rejected and controls cleared; latest base restoredv1 asv4, all history retained; actual historical25bytes saved.",
+    "5": "Bob initially private-only; owner GUI read grant, actual version403; owner GUI write grant, same failed task completedv2 with Bob creator verified by real API; revoke cleared list/selection.",
+    "6": "GUI new root and viewer/editor invitation; viewer controls disabled; editor really created directory; remove→403/empty root and refreshed list removal. Legacy no-root open disabled.",
+    "7": "GUI protected24h/10 downloads share, actual logged-out receiver, wrong code no details; correct details count0; saved135bytes, owner count1; revoke→404/cleared receiver. Four observed anonymous requests no bearer/cookie.",
+    "8": "GUI actual migration, invoice OCR, configurationIP, synthetic last-year beach queries. Private Bob source absent; dates explicitly synthetic.",
+    "9": "Real API source version update then private model proxy503. GUI keyword_fallback warning; old source absent; GUI generationCAS rebuild, actual gen3 retry/model_unavailable; marker removed→real done/current and GUI hybrid/new127byte source.",
+    "10": "Opened Agent online/config-history/generator and server picker. No preview/save/deploy completed before interruption.",
+    "11": "Not executed.",
+    "12": "Live Photo binding and two read grants prepared through real API, but GUI playback/reader refusal/revoke not executed.",
+    "13": "Not executed.",
+    "14": "Stale Alice GUI logout completed before anonymous receiver, but final whole-session logout/401/health/metrics not executed."
+  },
+  "large_transfer": {
+    "bytes": 67109037,
+    "source_and_saved_sha256": "a026c263a53739781210d81398af22bfc5ca6c3875e493f315f244202f2a5154",
+    "upload_checkpoint": 4194304,
+    "download_checkpoint": 8388608,
+    "download_first_written": 10862592,
+    "unconfirmed_tail": 2473984,
+    "resumed_written": 58720429
+  },
+  "history_download": {
+    "bytes": 25,
+    "sha256": "894be253157d677ae957d79f3534e60baff2752a6e785ec06ae048d61dba658e"
+  },
+  "anonymous_download": {
+    "bytes": 135,
+    "sha256": "75a9135c6ba7921daab37757b64c073393ee82ae54ea8acede514121ce40e4de"
+  },
+  "transfer_receipts": [
+    {
+      "actor": "alice",
+      "id": "38E3E325-9454-4437-925A-1FCB74BE5D18",
+      "name": "Source for Version history.txt",
+      "direction": "versionUpload",
+      "phase": "completed",
+      "confirmedBytes": 61,
+      "totalBytes": 61,
+      "resultFileID": 3,
+      "fileID": 3,
+      "baseVersion": 2
+    },
+    {
+      "actor": "alice",
+      "id": "A9121A6C-9581-4EC7-8E62-E0A43A5E706C",
+      "name": "Continuous notes.txt",
+      "direction": "upload",
+      "phase": "completed",
+      "confirmedBytes": 64,
+      "totalBytes": 64,
+      "resultFileID": 19
+    },
+    {
+      "actor": "alice",
+      "id": "FEA6E707-6D6A-40CF-A9F3-611AD9CCE5D8",
+      "name": "Continuous migration.md",
+      "direction": "upload",
+      "phase": "completed",
+      "confirmedBytes": 127,
+      "totalBytes": 127,
+      "resultFileID": 20
+    },
+    {
+      "actor": "alice",
+      "id": "8421486E-329C-417B-B31F-0851209ACB73",
+      "name": "Version history（版本 1）.txt",
+      "direction": "versionDownload",
+      "phase": "completed",
+      "confirmedBytes": 25,
+      "totalBytes": 25,
+      "fileID": 3
+    },
+    {
+      "actor": "alice",
+      "id": "3C161E18-58A2-49FB-8884-0E4C616596F8",
+      "name": "Continuous transfer.bin",
+      "direction": "download",
+      "phase": "completed",
+      "confirmedBytes": 67109037,
+      "totalBytes": 67109037,
+      "fileID": 22
+    },
+    {
+      "actor": "alice",
+      "id": "3B96A67A-13B3-42AE-A491-EDFF4C06D70A",
+      "name": "Continuous transfer.bin",
+      "direction": "upload",
+      "phase": "completed",
+      "confirmedBytes": 67109037,
+      "totalBytes": 67109037,
+      "resultFileID": 22
+    },
+    {
+      "actor": "bob",
+      "id": "D90A2D43-EBCD-4E68-A139-C516D51C0DA0",
+      "name": "Source for Version history.txt",
+      "direction": "versionUpload",
+      "phase": "completed",
+      "confirmedBytes": 61,
+      "totalBytes": 61,
+      "resultFileID": 19,
+      "fileID": 19,
+      "baseVersion": 1
+    }
+  ],
+  "download_requests": [
+    {
+      "etag": "\"sha256-b0a342854835b9d0978ca66e36b3efb20a871a04528a595958891113fb8a3c45\"",
+      "if_range": "",
+      "path": "/api/files/19/download",
+      "range": "bytes=0-",
+      "status": 206,
+      "utc": "2026-12-14T05:54:42.419176Z",
+      "written_bytes": 64
+    },
+    {
+      "etag": "\"sha256-894be253157d677ae957d79f3534e60baff2752a6e785ec06ae048d61dba658e\"",
+      "if_range": "",
+      "path": "/api/files/3/versions/1/download",
+      "range": "bytes=0-",
+      "status": 206,
+      "utc": "2026-12-14T06:06:06.278699Z",
+      "written_bytes": 25
+    },
+    {
+      "etag": "\"sha256-a026c263a53739781210d81398af22bfc5ca6c3875e493f315f244202f2a5154\"",
+      "if_range": "",
+      "path": "/api/files/22/download",
+      "range": "bytes=0-",
+      "status": 206,
+      "utc": "2026-12-14T06:13:49.142952Z",
+      "written_bytes": 10862592
+    },
+    {
+      "etag": "\"sha256-75a9135c6ba7921daab37757b64c073393ee82ae54ea8acede514121ce40e4de\"",
+      "if_range": "",
+      "path": "/api/public/shares/[REDACTED]/download",
+      "range": "",
+      "status": 200,
+      "utc": "2026-12-14T06:17:09.652815Z",
+      "written_bytes": 135
+    },
+    {
+      "etag": "\"sha256-a026c263a53739781210d81398af22bfc5ca6c3875e493f315f244202f2a5154\"",
+      "if_range": "\"sha256-a026c263a53739781210d81398af22bfc5ca6c3875e493f315f244202f2a5154\"",
+      "path": "/api/files/22/download",
+      "range": "bytes=8388608-",
+      "status": 206,
+      "utc": "2026-12-14T06:17:43.823654Z",
+      "written_bytes": 58720429
+    }
+  ],
+  "public_request_presence": [
+    {
+      "authorization": false,
+      "cookie": false,
+      "download": false,
+      "method": "GET",
+      "passcode": true,
+      "utc": "2026-12-14T06:16:09.55646Z"
+    },
+    {
+      "authorization": false,
+      "cookie": false,
+      "download": false,
+      "method": "GET",
+      "passcode": true,
+      "utc": "2026-12-14T06:16:26.982055Z"
+    },
+    {
+      "authorization": false,
+      "cookie": false,
+      "download": true,
+      "method": "GET",
+      "passcode": true,
+      "utc": "2026-12-14T06:17:08.848237Z"
+    },
+    {
+      "authorization": false,
+      "cookie": false,
+      "download": false,
+      "method": "GET",
+      "passcode": true,
+      "utc": "2026-12-14T06:17:42.170148Z"
+    }
+  ],
+  "gui_events": [
+    {
+      "utc": "2026-12-14T05:54:14.029Z",
+      "label": "02a-uploaded-two-documents"
+    },
+    {
+      "utc": "2026-12-14T05:54:20.150Z",
+      "label": "02b-sorted-multiple-inspector"
+    },
+    {
+      "utc": "2026-12-14T05:54:26.157Z",
+      "label": "02c-multiple-selection"
+    },
+    {
+      "utc": "2026-12-14T05:54:53.025Z",
+      "label": "02d-quick-look-real-text"
+    },
+    {
+      "utc": "2026-12-14T05:56:37.866Z",
+      "label": "03a-upload-paused-checkpoint"
+    },
+    {
+      "utc": "2026-12-14T05:57:37.014Z",
+      "label": "03b-upload-resumed-new-process"
+    },
+    {
+      "utc": "2026-12-14T05:57:55.528Z",
+      "label": "04a-version-two-baseline"
+    },
+    {
+      "utc": "2026-12-14T06:05:09.411Z",
+      "label": "04b-stale-version-conflict"
+    },
+    {
+      "utc": "2026-12-14T06:05:37.466Z",
+      "label": "04c-restored-as-version-four"
+    },
+    {
+      "utc": "2026-12-14T06:06:40.682Z",
+      "label": "05a-bob-private-baseline"
+    },
+    {
+      "utc": "2026-12-14T06:08:17.586Z",
+      "label": "05b-readonly-version-denied"
+    },
+    {
+      "utc": "2026-12-14T06:09:24.212Z",
+      "label": "05c-write-grant-original-task-completed"
+    },
+    {
+      "utc": "2026-12-14T06:09:45.097Z",
+      "label": "05d-revoked-file-list-cleared"
+    },
+    {
+      "utc": "2026-12-14T06:10:57.309Z",
+      "label": "06a-viewer-write-controls-disabled"
+    },
+    {
+      "utc": "2026-12-14T06:12:04.997Z",
+      "label": "06b-editor-created-real-folder"
+    },
+    {
+      "utc": "2026-12-14T06:12:25.910Z",
+      "label": "06c-space-revocation-cleared-root"
+    },
+    {
+      "utc": "2026-12-14T06:13:39.512Z",
+      "label": "06d-space-membership-removed"
+    },
+    {
+      "utc": "2026-12-14T06:13:49.598Z",
+      "label": "03c-download-paused-checkpoint"
+    },
+    {
+      "utc": "2026-12-14T06:14:40.511Z",
+      "label": "03d-download-resumed-new-process"
+    },
+    {
+      "utc": "2026-12-14T06:16:10.744Z",
+      "label": "07a-anonymous-wrong-passcode-no-details"
+    },
+    {
+      "utc": "2026-12-14T06:16:28.110Z",
+      "label": "07b-anonymous-share-details"
+    },
+    {
+      "utc": "2026-12-14T06:17:02.793Z",
+      "label": "07c-anonymous-download-completed"
+    },
+    {
+      "utc": "2026-12-14T06:17:10.457Z",
+      "label": "07c-anonymous-download-completed"
+    },
+    {
+      "utc": "2026-12-14T06:17:43.024Z",
+      "label": "07d-revoked-anonymous-details-cleared"
+    },
+    {
+      "utc": "2026-12-14T06:18:06.199Z",
+      "label": "08a-migration-hybrid-results"
+    },
+    {
+      "utc": "2026-12-14T06:18:11.076Z",
+      "label": "08b-invoice-real-ocr"
+    },
+    {
+      "utc": "2026-12-14T06:18:15.478Z",
+      "label": "08c-configuration-ip-source"
+    },
+    {
+      "utc": "2026-12-14T06:18:20.157Z",
+      "label": "08d-last-year-beach-date-source"
+    },
+    {
+      "utc": "2026-12-14T06:19:12.712Z",
+      "label": "09a-model-outage-keyword-fallback"
+    },
+    {
+      "utc": "2026-12-14T06:19:39.590Z",
+      "label": "09b-rebuild-during-provider-outage"
+    },
+    {
+      "utc": "2026-12-14T06:20:10.089Z",
+      "label": "09c-current-index-recovered"
+    },
+    {
+      "utc": "2026-12-14T06:20:18.711Z",
+      "label": "09d-hybrid-restored-new-source"
+    }
+  ],
+  "private_screenshot_count": 31,
+  "private_screenshot_sha256": {
+    "02a-uploaded-two-documents.jpg": "bc3f3a546b86b988a95acb65c7fb9f7707a1400e7fd4375b7b0d03ea4964f23d",
+    "02b-sorted-multiple-inspector.jpg": "2b9377fad559a38a5d3cc2f449f3b0ddef8eb09f8ec0e1b737be8e170f8e1f20",
+    "02c-multiple-selection.jpg": "558fb9bcf01947ccbe9bb7f97f5e1528723c7cbe1397acb4bbbeef87cc99634f",
+    "02d-quick-look-real-text.jpg": "53ce296d0cacffa2566a77bb5d99365c19a8e1d6ee1096c7e4e2df996c22f4ef",
+    "03a-upload-paused-checkpoint.jpg": "d8702c563fe2ca9960f496b504a7568eb5ad59c6b23935d599620cbacdf56689",
+    "03b-upload-resumed-new-process.jpg": "f5ea0488a0a6c382700da5c3440b0f0b8ffdaff76e74b952dfa2aff025cc5e31",
+    "03c-download-paused-checkpoint.jpg": "2b0b52e33514c4463371b4e936f4924b2f12e7d8b9f257b2c30e6e23570c66db",
+    "03d-download-resumed-new-process.jpg": "abb57023bf78b1e7ef207e8dace0d3b982fc6b7d13511241195834516186bf4f",
+    "04a-version-two-baseline.jpg": "16846c7a59d1483d0eb82761816158a19fb0c7c3ec8d447f5e4becff439242e2",
+    "04b-stale-version-conflict.jpg": "6a0101d6300016473abb647a3728fd80d77498f13568ba18aa1dd9756f04a1b6",
+    "04c-restored-as-version-four.jpg": "9f13aea7a191121001b7b4b04a48fe0d437b0b4f5322d6b93079d0feadb62b13",
+    "05a-bob-private-baseline.jpg": "5252c13294e6cea16bf2116e8f569a2a423c94058a0aff73bbe83a05099aa578",
+    "05b-readonly-version-denied.jpg": "28e5bb1e982beee58bd3137558dd33dba10dcbb10306d7e73cb566802df18c75",
+    "05c-write-grant-original-task-completed.jpg": "de243c5e3172a3e89ceef1d34227a8c9d89d393627937d941d3f39c164a090f4",
+    "05d-revoked-file-list-cleared.jpg": "1ee614470e0a7efa651c55b996c0d62821fe974dcb01d2145738992512d1f590",
+    "06a-viewer-write-controls-disabled.jpg": "ee5ece6066ab067b31f42a16927ebc8f044113472dd06c93ee054be418a5b3b0",
+    "06b-editor-created-real-folder.jpg": "7b34f72870bf9acae7c3b46935186c133fc70816cf38d59885d59355ac8ed8a5",
+    "06c-space-revocation-cleared-root.jpg": "bee8d609741550e9b4751cf1b0688a63ecb7a1766eae459b894c77ed5c27b0a9",
+    "06d-space-membership-removed.jpg": "792aa841506a6852301e6795a8ad217349421f14b5c7105992937567f5e6f38b",
+    "07a-anonymous-wrong-passcode-no-details.jpg": "1a3661972ecc7f508bf0ed91b3190f5e48b60b39f8dbfb05fcba1421f6094a24",
+    "07b-anonymous-share-details.jpg": "8e8dee65c3bbe7f4915e3f3968cbc3afadc9834ede9bda632697fc0af16d405c",
+    "07c-anonymous-download-completed.jpg": "40ff0a03dfb5cfa459f08635d1cf285b80767f126cd59f5ec24f402052600efa",
+    "07d-revoked-anonymous-details-cleared.jpg": "99a8533d14d51fdfc59e9e9f01ffd08374ab086dfebbf39647d23219c64b1624",
+    "08a-migration-hybrid-results.jpg": "e600cedf67d4c7d5733e2f9bf602dc25a7cdf46e92956f8b8cd08947021bdb38",
+    "08b-invoice-real-ocr.jpg": "b99a99e1a4fff4edbd738fdf4e928695e9dfef92259afe74c456944b8e80fa82",
+    "08c-configuration-ip-source.jpg": "bbbc4395fa5eecaad2c53ddef370581230ad8769e39ef179f6fe2921723d5786",
+    "08d-last-year-beach-date-source.jpg": "47d50ff2734f05bbeaf4d16c7066d1bdecc6b563a2c6b00c3c776f3cb61cb605",
+    "09a-model-outage-keyword-fallback.jpg": "36a87dbf3eb3f7e73e7d37a84530bbeddfcb64c9a8c535d55dc96964d02bbee9",
+    "09b-rebuild-during-provider-outage.jpg": "8185e02aaf4850cef6e3e8c6ddee8f6e63a9bea0a0666d5d33db6e5e7959e6e1",
+    "09c-current-index-recovered.jpg": "33372ec992a9ab139283d9795dc3eef3abfe23fda98266bfa744b590066b358b",
+    "09d-hybrid-restored-new-source.jpg": "4ae930d78f4d8f846fac6e56a737be75b48951b9f896a87ebe58d9ebfedaeab6"
+  },
+  "cleanup": {
+    "forced_stop": false,
+    "stopped": true,
+    "utc": "2026-12-14T06:37:02.639411Z"
+  },
+  "post_cleanup": {
+    "backend_connection_refused_verified_utc": "2026-12-15T14:56:54Z",
+    "three_owned_apps_closed_by_cua_cmd_q": true,
+    "owned_process_absence_verified": true
+  },
+  "preserved_observations": [
+    "A nine-action login macro exceeded the CUA MRTR limit; recovery took291seconds. Later batches reduced.",
+    "First permission confirmation still showed read-only due UI update ordering; cancelled it, verified write selection and confirmed correct value. No unintended grant was accepted.",
+    "API helper initially used incorrect /api/files/10/ai-index and got404; production /api/ai/index/10 then read successfully.",
+    "The07c label was first captured at confirmation then captured again after actual successful download, same filename. Event journal preserves both; final image is actual result.",
+    "Creation responses for folder/workspace/version showed zero DB-default timestamp. A separate red/green regression is being prepared; this run remains bound to old code.",
+    "Goal resumed on Dec15; original fixture expired at06:37UTCDec14. No operations on expired backend count as acceptance."
+  ],
+  "complete_14_step_run": false,
+  "goal_complete": false,
+  "formal_g01_g02_reviews_read": false,
+  "prs_merged": false
+}

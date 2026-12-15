@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_head": "28c76db213d01050475e2edef17d3bc7e2f06dd0",
+  "source_head": "81540b08da3757712c4a66132c42193b76473818",
   "scope": "Git tracked plus nonignored untracked non-test Go files under cloudnest_go plus module files; includes fixtures, platform/tagged files and commands; not a compiler dependency manifest. Existing integration/CI evidence is separately bound to its actual revision. Documentation prose is manually reviewed, not inferred to be behaviorally complete from these hashes.",
   "selection_go_excluding_test_suffix": true,
   "count": 241,
@@ -163,11 +163,11 @@
     "cloudnest_go/internal/storage/mysql/ai_repo.go": "c3654468dfb604d903a98edee139ce324f4ed3dc49ee4069667f483c9c05e03c",
     "cloudnest_go/internal/storage/mysql/auth_repo.go": "15802b778d05937eef5477bc729aed43f9f52b1de99c676654adc4f8c8be63e8",
     "cloudnest_go/internal/storage/mysql/blob_integrity.go": "44794dd82ea625a79738506139981136e0c47317c09284c6059aab735d561a91",
-    "cloudnest_go/internal/storage/mysql/collaboration_repo.go": "82e35c3f32a4631b3849ae14176bd68aab1ad588dbe76c6c8219af025a6dc9b3",
+    "cloudnest_go/internal/storage/mysql/collaboration_repo.go": "2366b771feff1675d80470f54f9ca780c459b3b7342bfd6f5a55f510574aa8df",
     "cloudnest_go/internal/storage/mysql/file_archive.go": "34f8691cce08e0342e5c8030859fa92b0d8ecc491222c18307cf7ae61a62bf06",
     "cloudnest_go/internal/storage/mysql/file_listing.go": "cd3130166f4beab921de702a1c22662887cc117f7ef65d1eb06a3515613a3609",
     "cloudnest_go/internal/storage/mysql/file_namespace.go": "ca97afa43223c17a150f690228aee371aa2f53c1d9af681eb3ef0dc503684531",
-    "cloudnest_go/internal/storage/mysql/file_repo.go": "b5c6a5cc7689e3d5139d169a92c1c0179d8464d6de44ba82028230b93f32427f",
+    "cloudnest_go/internal/storage/mysql/file_repo.go": "34875268dab37ea94d223527c89c28145033f5fa9c309527998d07285a925096",
     "cloudnest_go/internal/storage/mysql/file_search_page.go": "174cc876400935445ac797d961a1383e3772b6f31e0d530e3c94e1405a1782c7",
     "cloudnest_go/internal/storage/mysql/file_tree.go": "2a0f19510d3ada28925817a84d0db4922a21aafb12bcb28674d57f7bad0ced55",
     "cloudnest_go/internal/storage/mysql/frp_config.go": "ef6cb62e665681606d25620cc20a79b930dc3d41a4a2166b8b172ae7dcc6cb51",
@@ -248,5 +248,5 @@
     "cloudnest_go/model/transfer.go": "3d6af18484ec24edb536e633d1e24fa1df3c3346503478c53bf551d831b266e2"
   },
   "source_worktree_dirty": true,
-  "subsequent_change": "RGBA/NRGBA 8-bit and 16-bit pixel sampling avoids interface allocations while preserving standard color conversion. No route, request, response DTO or schema changes; no resource deadline or size limit increased. See IMAGE-PREP-PIXELS.md and imageprep-validation-20261214.json."
+  "subsequent_change": "RGBA/NRGBA 8-bit and 16-bit pixel sampling avoids interface allocations while preserving standard color conversion. No route, request, response DTO or schema changes; no resource deadline or size limit increased. See IMAGE-PREP-PIXELS.md and imageprep-validation-20261214.json. Creation receipts reload newly inserted folder/workspace/version rows inside the original transaction to hydrate MySQL default times. No routes, field shapes or schema changed. See CREATION-RECEIPT-TIMES.md and creation-receipt-times-20261215.json; API timestamp semantics manually reviewed."
 }

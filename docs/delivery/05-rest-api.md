@@ -47,6 +47,8 @@ JSON请求使用Content-Type: application/json。各Handler预算不同，不能
 
 File形状：id/user_id/parent_id为整数，filename/file_type为字符串，is_folder/is_deleted为0/1，size为字节整数，storage_id/workspace_id可为null，current_version为整数，create_time/update_time为时间字符串。storage_id出现在响应也不授予直接读取该对象的能力。时间/拍摄日历区别见[数据库设计](03-database.md)。
 
+目录、空间、版本追加及恢复的创建回执会在原事务内读回数据库生成的时间，与保存行及后续读取一致；相关零时间缺陷的复现和修复范围见[实录](../remediation/CREATION-RECEIPT-TIMES.md)。这不改变历史数据或相机拍摄时间。
+
 | 方法/路径 | 输入 | 成功响应及语义 |
 |---|---|---|
 | GET /api/files | Q：parent_id缺省0；新协议另见下文 | 200：items[File]；仅当前授权目录，完整旧列表超10000要求分页 |

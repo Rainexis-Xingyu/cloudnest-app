@@ -1,5 +1,7 @@
 # 阶段依赖与验收
 
+2026-12-15 UTC：[目录、空间与版本创建回执时间](CREATION-RECEIPT-TIMES.md)已在真实 MySQL 四条路径复现零时间并修复；六项权限/并发/回滚回归、+08:00、原生版本 Core/Go 和 23 包无缓存 race/vet/build 通过。`81540b0` 的[四条工作流、十二项 PR 原始日志](../delivery/data/imageprep-ci-20261214.json)已核实成功；新时间修复 CI 单独验收。最新连续 GUI 部分完成及超时已[归档](G11-NATIVE-ACCEPTANCE.md)，完整单轮及总需求审计继续，指定正式 Review 未读、PR 不合并。
+
 2026-12-14 UTC：`28c76db` 的 12 项 PR 原始日志及两条 push 工作流全部成功，见[安全更新 CI](../delivery/data/go12612-ci-20261214.json)。论文主要页面截图准备中另发现并修复[16 位 PNG 逐像素分配](IMAGE-PREP-PIXELS.md)，同图片实际模型组合索引、色彩回归和完整单元 race/vet/build 通过，资源期限保持；11 张主功能截图已按用户要求保存在桌面。图片新提交 CI 与完整十四步连续演示、总需求审计仍须完成，指定正式 Review 未读、PR 不合并。
 
 2026-12-13：新一轮[原生实录](G11-NATIVE-ACCEPTANCE.md)补齐旧窗口版本冲突、模型故障/重试/恢复、Agent 进程重启及跨进程字节；完整单轮仍因中断超时未完成。[版本提示](MACOS-VERSION-FEEDBACK.md)两处状态错误已真实复现、修复并完成新构建 GUI 拒绝场景复验。新 CI 发现 12 月 8 日的五项可达公告，已完成[Go 1.26.12 与 HTTP 依赖更新](GO-1.26.12-SECURITY.md)的本地验证和干净提交的正式结构导出，新 CI 另验。整个 Goal/G11 继续；指定 Review 未读，十二个阶段 PR 均为草稿且未合并。
