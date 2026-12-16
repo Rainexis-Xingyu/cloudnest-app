@@ -206,7 +206,7 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 				defer func() {
 					traceMu.Lock()
 					defer traceMu.Unlock()
-					data, err := json.Marshal(map[string]any{"path": r.URL.Path, "range": r.Header.Get("Range"),
+					data, err := json.Marshal(map[string]any{"path": nativeUIDownloadPath(r.URL.Path), "range": r.Header.Get("Range"),
 						"if_range": r.Header.Get("If-Range"), "status": observed.status, "written_bytes": observed.written,
 						"etag": observed.Header().Get("ETag"), "utc": time.Now().UTC().Format(time.RFC3339Nano)})
 					if err != nil {
@@ -228,7 +228,7 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 			}
 		}
 		if slow && r.URL.Path == "/api/files/upload/chunk" {
-			r.Body = nativeUIReadCloser{ReadCloser: r.Body, context: r.Context()}
+			r.Body = &nativeUIReadCloser{ReadCloser: r.Body, context: r.Context()}
 		}
 		if slow && strings.HasSuffix(r.URL.Path, "/download") {
 			w = &nativeUIWriter{ResponseWriter: w, context: r.Context()}
@@ -236,7 +236,7 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 		if strings.HasSuffix(r.URL.Path, "/download") && os.Remove(filepath.Join(absolute, "interrupt-next-download")) == nil {
 			writer := &nativeUIInterruptWriter{ResponseWriter: w, remaining: 5 << 20}
 			defer func() {
-				data, err := json.Marshal(map[string]any{"path": r.URL.Path, "range": r.Header.Get("Range"),
+				data, err := json.Marshal(map[string]any{"path": nativeUIDownloadPath(r.URL.Path), "range": r.Header.Get("Range"),
 					"if_range": r.Header.Get("If-Range"), "written_bytes": (5 << 20) - writer.remaining, "interrupted": writer.interrupted})
 				if err != nil {
 					t.Error(err)
@@ -539,43 +539,66 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 	}
 }
 
-// Slow only this disposable fixture. Production transfer limits and routes do
-// not depend on this environment variable or these wrappers.
-func nativeUIPace(ctx context.Context) error {
-	select {
-	case <-time.After(50 * time.Millisecond):
-		return nil
-	case <-ctx.Done():
-		return ctx.Err()
+// Never persist a share capability when generic download tracing is enabled.
+func nativeUIDownloadPath(path string) string {
+	if strings.HasPrefix(path, "/api/public/shares/") {
+		return "/api/public/shares/:code/download"
 	}
+	return path
+}
+
+// Pace only this disposable fixture. Charge one delay per 64 KiB per
+// direction, even if multipart parsing or the transport splits the reads.
+type nativeUIPacer struct{ remaining int }
+
+func (p *nativeUIPacer) allowance(ctx context.Context, size int) (int, error) {
+	if err := ctx.Err(); err != nil || size == 0 {
+		return 0, err
+	}
+	if p.remaining == 0 {
+		select {
+		case <-time.After(50 * time.Millisecond):
+			p.remaining = 64 << 10
+		case <-ctx.Done():
+			return 0, ctx.Err()
+		}
+	}
+	return min(size, p.remaining), nil
 }
 
 type nativeUIReadCloser struct {
 	io.ReadCloser
 	context context.Context
+	pace    nativeUIPacer
 }
 
-func (r nativeUIReadCloser) Read(p []byte) (int, error) {
-	if err := nativeUIPace(r.context); err != nil {
+func (r *nativeUIReadCloser) Read(p []byte) (int, error) {
+	count, err := r.pace.allowance(r.context, len(p))
+	if err != nil || count == 0 {
 		return 0, err
 	}
-	return r.ReadCloser.Read(p[:min(len(p), 64<<10)])
+	n, err := r.ReadCloser.Read(p[:count])
+	r.pace.remaining -= n
+	return n, err
 }
 
 type nativeUIWriter struct {
 	http.ResponseWriter
 	context context.Context
+	pace    nativeUIPacer
 }
 
 func (w *nativeUIWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 func (w *nativeUIWriter) Write(p []byte) (int, error) {
 	total := 0
 	for len(p) > 0 {
-		if err := nativeUIPace(w.context); err != nil {
+		count, err := w.pace.allowance(w.context, len(p))
+		if err != nil {
 			return total, err
 		}
-		count := min(len(p), 64<<10)
+
 		n, err := w.ResponseWriter.Write(p[:count])
+		w.pace.remaining -= n
 		total += n
 		p = p[n:]
 		http.NewResponseController(w.ResponseWriter).Flush()
