@@ -14,7 +14,12 @@ final class SessionState {
     private(set) var busy = false
     private(set) var error: String?
     private(set) var restored = false
-    private var saved: SavedSession?
+    // A new login may have the same server and user ID as the previous one.
+    // Let short-lived views detect this without retaining the bearer token.
+    private(set) var loginID = UUID()
+    private var saved: SavedSession? {
+        didSet { if saved != oldValue { loginID = UUID() } }
+    }
     private let api: ServerAPI
     private let vault: any SessionVault
 
@@ -341,7 +346,24 @@ final class SessionState {
     }
 
     func photoThumbnail(fileID: Int64) async throws -> Data {
-        try await withSession { origin, token in try await api.photoThumbnail(origin,token:token,fileID:fileID) }
+        try await withSession { origin, token in
+            let original = saved
+            do {
+                return try await api.photoThumbnail(origin, token: token, fileID: fileID)
+            } catch is ServerAPI.ThumbnailBusy {
+                // Keep the existing worker slot. Cancellation or a new login,
+                // even for the same account, must stop this page's retry.
+                guard saved == original else { throw CancellationError() }
+                try await Task.sleep(for: .seconds(1))
+                try Task.checkCancellation()
+                guard saved == original else { throw CancellationError() }
+                do {
+                    return try await api.photoThumbnail(origin, token: token, fileID: fileID)
+                } catch is ServerAPI.ThumbnailBusy {
+                    throw ServerError.unavailable
+                }
+            }
+        }
     }
 
     func auditPage(query: AuditQuery, snapshotID: Int64 = 0, beforeID: Int64 = 0, afterID: Int64 = 0) async throws -> AuditPage {

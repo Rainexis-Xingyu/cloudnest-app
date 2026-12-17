@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "utc": "2026-12-13T23:51:28.544071+00:00",
+  "failed_ci": {
+    "head": "caf8c70a1b66cd0b2f3d77d35326ad2d296c5f79",
+    "pr_backend_run": 49179858652,
+    "vulnerability_job": 151289896499,
+    "raw_failure_log_read": true,
+    "ids": [
+      "GO-2026-7052",
+      "GO-2026-7051",
+      "GO-2026-7049",
+      "GO-2026-7039",
+      "GO-2026-7037"
+    ]
+  },
+  "update": {
+    "go": "1.26.12",
+    "x/net": "0.64.0",
+    "x/crypto": "0.60.0",
+    "x/sys": "0.50.0",
+    "x/text": "0.44.0",
+    "official_darwin_arm64_archive_bytes": 64828905,
+    "archive_sha256": "8b4ad658d0e26c675a8ea1577dd19720e0abaa71d1b74745fb780e271889674d",
+    "local_module_commit": "7104e8f64cda034cfb921910e41dff46aeff5e36",
+    "published_equivalent_module_commit": "d777860d7ce1d618dabab14e3465f4e526bcb274",
+    "equal_tree": "b15913e19e003f9fdff6ab417050e7a43f3d48e4"
+  },
+  "source": {
+    "before_head": "caf8c70a1b66cd0b2f3d77d35326ad2d296c5f79",
+    "selected_inputs": 631,
+    "unchanged_bytes_after_tests": true,
+    "scope": "Tracked Go/Swift/C/H/SQL plus Go module files, not a compiler dependency manifest."
+  },
+  "module_verify": "all modules verified",
+  "local": {
+    "check": {
+      "mode": "check",
+      "command": [
+        "make",
+        "check",
+        "test"
+      ],
+      "start": "2026-12-13T23:43:33.933760+00:00",
+      "end": "2026-12-13T23:45:38.682340+00:00",
+      "exit_code": 0,
+      "go": "1.26.12",
+      "GOFLAGS": "-p=2"
+    },
+    "vuln": {
+      "mode": "vuln",
+      "command": [
+        "make",
+        "vuln"
+      ],
+      "start": "2026-12-13T23:43:33.933841+00:00",
+      "end": "2026-12-13T23:44:11.422398+00:00",
+      "exit_code": 0,
+      "go": "1.26.12",
+      "GOFLAGS": "-p=2"
+    },
+    "native": {
+      "mode": "native",
+      "command": [
+        "python3",
+        "scripts/test-macos-backend.py",
+        "--filter",
+        "^TestMacOSClientSession$"
+      ],
+      "start": "2026-12-13T23:45:53.796694+00:00",
+      "end": "2026-12-13T23:47:26.547748+00:00",
+      "exit_code": 0,
+      "go": "1.26.12",
+      "GOFLAGS": "-race -p=2"
+    },
+    "inventory": {
+      "mode": "inventory",
+      "command": [
+        "python3",
+        "scripts/test-macos-backend.py",
+        "--go-tags",
+        "integration,delivery",
+        "--filter",
+        "^TestDeliveryProductionInventory$"
+      ],
+      "start": "2026-12-13T23:50:29.887687+00:00",
+      "end": "2026-12-13T23:50:47.044339+00:00",
+      "exit_code": 0,
+      "go": "1.26.12",
+      "GOFLAGS": "-race -p=2"
+    }
+  },
+  "unit_packages_passed": 23,
+  "unit_uncached_requested": true,
+  "native_scopes": {
+    "default-permissions": {
+      "passed": [
+        "realBackendAISearchAndIndexControl",
+        "realBackendFilePagination",
+        "realBackendFileOperations",
+        "realBackendInitializationResponseLoss",
+        "realBackendTransferIntentStaysWithItsAccount",
+        "realBackendSessionLifecycle",
+        "realBackendStreamingDownloadRequestBudget",
+        "realBackendTransferTelemetry",
+        "realBackendTransfers",
+        "realBackendPreviewBudgetAndDismissal",
+        "realBackendVersionHistory",
+        "realBackendVersionUpload"
+      ],
+      "disabled": [
+        "realBackendLiveAISemanticSearch",
+        "realBackendAudit",
+        "realBackendFileCollaboration",
+        "realBackendFRPEnrollmentRotationAndRevocation",
+        "realBackendFRPMappingLifecycleAndHistoryRetention",
+        "realBackendFRPDeviceLifecycle",
+        "realBackendFRPConfigPreviewSaveAndHistory",
+        "realBackendFRPServerRevisionAndSecretChoices",
+        "realBackendFRPCommandReceiptRecovery",
+        "realBackendFRPRead",
+        "realBackendPhotos",
+        "realBackendPublicShareReceiver",
+        "realBackendSearchPages",
+        "realBackendSettings",
+        "realBackendShares",
+        "realBackendWorkspaceRolesFilesAndRevocation"
+      ]
+    },
+    "custom-permissions": {
+      "passed": [
+        "realBackendAISearchAndIndexControl",
+        "realBackendSessionLifecycle"
+      ],
+      "disabled": [
+        "realBackendLiveAISemanticSearch",
+        "realBackendAudit",
+        "realBackendFileCollaboration",
+        "realBackendFRPEnrollmentRotationAndRevocation",
+        "realBackendFRPMappingLifecycleAndHistoryRetention",
+        "realBackendFRPDeviceLifecycle",
+        "realBackendFRPConfigPreviewSaveAndHistory",
+        "realBackendFRPServerRevisionAndSecretChoices",
+        "realBackendFRPCommandReceiptRecovery",
+        "realBackendFRPRead",
+        "realBackendFilePagination",
+        "realBackendFileOperations",
+        "realBackendInitializationResponseLoss",
+        "realBackendTransferIntentStaysWithItsAccount",
+        "realBackendPhotos",
+        "realBackendPublicShareReceiver",
+        "realBackendSearchPages",
+        "realBackendSettings",
+        "realBackendShares",
+        "realBackendStreamingDownloadRequestBudget",
+        "realBackendTransferTelemetry",
+        "realBackendTransfers",
+        "realBackendPreviewBudgetAndDismissal",
+        "realBackendVersionHistory",
+        "realBackendVersionUpload",
+        "realBackendWorkspaceRolesFilesAndRevocation"
+      ]
+    }
+  },
+  "native_go_case_seconds": 77.76,
+  "native_go_package_seconds": 79.531,
+  "production_export": {
+    "head": "d777860d7ce1d618dabab14e3465f4e526bcb274",
+    "worktree_clean": true,
+    "counts": {
+      "checks": 1,
+      "columns": 310,
+      "constraints": 67,
+      "database_defaults": 1,
+      "events": 0,
+      "foreign_keys": 3,
+      "indexes": 140,
+      "key_columns": 81,
+      "migration_ledger": 3,
+      "parameters": 1,
+      "partitions": 40,
+      "routines": 1,
+      "tables": 40,
+      "triggers": 5,
+      "views": 0
+    },
+    "same_tables_as_prior_catalog": true,
+    "same_schema_fingerprint": "1020467acf24b40c9904ce20145ce65492aa50ce26e5fd4d65c9f7fdf3bf9a88",
+    "normalizer_requires_matching_committed_product_inputs": true
+  },
+  "limits": [
+    "Full integration/AI/FRP/release and final new CI remain separate gates.",
+    "The native session case deliberately disables tests needing other specialised fixtures; passed/disabled names are explicit.",
+    "Earlier GUI/model/transfer evidence retains its original Go1.26.11 toolchain.",
+    "No vulnerability scanner options or checks were relaxed."
+  ]
+}

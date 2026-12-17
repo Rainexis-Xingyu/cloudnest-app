@@ -34,6 +34,8 @@ private final class IntentProtocol: URLProtocol, @unchecked Sendable {
         case "/api/auth/logout": respond(status: 200, body: #"{"message":"ok"}"#)
         case "/api/resource/health": respond(status: 403, body: #"{"error":"restricted"}"#)
         case "/api/files": Self.gate.hold(self)
+        case "/api/files/upload/init" where url.host == "offline-intent.test":
+            client?.urlProtocol(self, didFailWithError: URLError(.cannotConnectToHost))
         case "/api/files/upload/init" where url.host == "blocked-intent.test": Self.gate.hold(self)
         default: respond(status: 404, body: #"{"error":"not found"}"#)
         }
@@ -60,6 +62,55 @@ private final class IntentProtocol: URLProtocol, @unchecked Sendable {
 
 @Suite(.serialized)
 struct TransferIntentTests {
+    @Test @MainActor func videoRejectsAReplacementLoginEvenForTheSameUser() async throws {
+        let session = await intentSession()
+        let file = FileItem(id: 7, filename: "Movie.MP4", parentID: 0, isFolder: 0, size: 120,
+                            currentVersion: 2, updateTime: "", fileType: "mp4")
+        let video = try VideoStream(session: session, file: file, version: file.currentVersion)
+        defer { video.close() }
+        let previous = session.transferIdentity
+        await session.signOut()
+        await session.signIn(server: "https://first-intent.test", username: "fixture", password: "fixture")
+        #expect(previous == session.transferIdentity)
+        await #expect(throws: ServerError.sessionChanged) {
+            try await video.read(0..<12) { _ in Issue.record("Old playback crossed session boundary") }
+        }
+    }
+
+    @Test @MainActor func offlineFolderUploadsRemainVisibleBeforeAReceipt() async throws {
+        let state = await intentSession()
+        await state.signOut()
+        await state.signIn(server: "https://offline-intent.test", username: "fixture", password: "fixture")
+        let root = FileManager.default.temporaryDirectory.appending(path: "cloudnest-offline-\(UUID())")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let journal = root.appending(path: "journal")
+        let manager = TransferManager(session: state, directory: journal)
+        for name in ["notes.txt", "migration.md"] {
+            let source = root.appending(path: name)
+            try Data(name.utf8).write(to: source)
+            let id = try await manager.enqueueUpload(source, parentID: 18)
+            await manager.waitUntilIdle(id)
+            let record = try #require(manager.records[id])
+            #expect(record.phase == .failed)
+            #expect(record.source != nil && record.uploadID == nil && record.confirmedBytes == 0)
+            #expect(record.error == "无法连接服务器，请检查服务是否运行及网络连接。")
+        }
+        let summary = manager.folderUploads(parentID: 18)
+        #expect(summary.failed == 2 && summary.pending == 0)
+        #expect(summary.failure == "无法连接服务器，请检查服务是否运行及网络连接。")
+        #expect(manager.folderUploads(parentID: 0).isEmpty)
+        await manager.close()
+        let reopened = TransferManager(session: state, directory: journal)
+        await reopened.restore()
+        #expect(reopened.folderUploads(parentID: 18).failed == 2)
+        await state.signOut()
+        await state.signIn(server: "https://second-intent.test", username: "fixture", password: "fixture")
+        #expect(state.transferIdentity != nil)
+        #expect(reopened.folderUploads(parentID: 18).isEmpty)
+        await reopened.close()
+    }
+
     @Test @MainActor func closeWaitsForAControlAlreadyResolvingItsUpload() async throws {
         let state = await intentSession()
         await state.signOut()
@@ -81,6 +132,7 @@ struct TransferIntentTests {
             }
         }
         try await waitForRequest()
+        #expect(manager.folderUploads(parentID: 0).pending == 1)
         IntentProtocol.gate.release(status: 503)
         await manager.waitUntilIdle(id)
         #expect(manager.records[id]?.phase == .failed)

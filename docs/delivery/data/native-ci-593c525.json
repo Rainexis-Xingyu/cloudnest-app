@@ -1,0 +1,311 @@
+{
+  "product": "593c52592bc98519fd06cd842635a518bc2c16d0",
+  "pr_snapshots": [
+    {
+      "n": 1,
+      "head": "codex/g00-audit-baseline",
+      "sha": "4462b749221c521dcb500bc952a6f71138a75c03",
+      "base": "cloudnest",
+      "draft": true,
+      "state": "open",
+      "merged": false
+    },
+    {
+      "n": 2,
+      "head": "codex/g01-security-foundation",
+      "sha": "588a187cdfb8500874d6059459695fd30e533037",
+      "base": "codex/g00-audit-baseline",
+      "draft": true,
+      "state": "open",
+      "merged": false
+    },
+    {
+      "n": 3,
+      "head": "codex/g02-file-consistency",
+      "sha": "a4eaaf0cd9dad56404747f5b62120d6aa94becbc",
+      "base": "codex/g01-security-foundation",
+      "draft": true,
+      "state": "open",
+      "merged": false
+    },
+    {
+      "n": 4,
+      "head": "codex/g03-transfer-foundation",
+      "sha": "a34ba25dc4f851f06dd8042a813547d50f50ad1f",
+      "base": "codex/g02-file-consistency",
+      "draft": true,
+      "state": "open",
+      "merged": false
+    },
+    {
+      "n": 5,
+      "head": "codex/g04-ai-indexing",
+      "sha": "e5fdfc4f02670e26daa8cb9217f268062b646e97",
+      "base": "codex/g03-transfer-foundation",
+      "draft": true,
+      "state": "open",
+      "merged": false
+    },
+    {
+      "n": 6,
+      "head": "codex/g05-device-identity",
+      "sha": "9d9fafccff0bfddb5af6c1823421655c7796d959",
+      "base": "codex/g03-transfer-foundation",
+      "draft": true,
+      "state": "open",
+      "merged": false
+    },
+    {
+      "n": 7,
+      "head": "codex/g06-backend-integration",
+      "sha": "c16f12cfc4323c3df6c503badadb078d11448ec0",
+      "base": "codex/g04-ai-indexing",
+      "draft": true,
+      "state": "open",
+      "merged": false
+    },
+    {
+      "n": 8,
+      "head": "codex/g07-macos-foundation",
+      "sha": "2117db978e4afc07ccc8839ce30ce8dda039c9ae",
+      "base": "codex/g06-backend-integration",
+      "draft": true,
+      "state": "open",
+      "merged": false
+    },
+    {
+      "n": 9,
+      "head": "codex/g08-macos-files",
+      "sha": "367acccf0fcb34ffc60583139e9b952f6bf2f1da",
+      "base": "codex/g07-macos-foundation",
+      "draft": true,
+      "state": "open",
+      "merged": false
+    },
+    {
+      "n": 10,
+      "head": "codex/g09-macos-extensions",
+      "sha": "dce05f218f263e57577a393442a88679b611b56b",
+      "base": "codex/g08-macos-files",
+      "draft": true,
+      "state": "open",
+      "merged": false
+    },
+    {
+      "n": 11,
+      "head": "codex/g10-stability",
+      "sha": "a2d60ec7a3d552265c4346decbe343d32fce1a4f",
+      "base": "codex/g09-macos-extensions",
+      "draft": true,
+      "state": "open",
+      "merged": false
+    },
+    {
+      "n": 12,
+      "head": "codex/g11-delivery",
+      "sha": "593c52592bc98519fd06cd842635a518bc2c16d0",
+      "base": "codex/g10-stability",
+      "draft": true,
+      "state": "open",
+      "merged": false
+    }
+  ],
+  "runs": [
+    {
+      "event": "push",
+      "id": 49949529544,
+      "name": "macOS client verification",
+      "conclusion": "success"
+    },
+    {
+      "event": "push",
+      "id": 49949529530,
+      "name": "Backend verification",
+      "conclusion": "success"
+    },
+    {
+      "event": "pull_request",
+      "id": 49949539962,
+      "name": "Backend verification",
+      "conclusion": "success"
+    },
+    {
+      "event": "pull_request",
+      "id": 49949540038,
+      "name": "macOS client verification",
+      "conclusion": "success"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 153957661289,
+      "run_id": 49949539962,
+      "name": "agent-native",
+      "conclusion": "success",
+      "top_level_verbose_go_pass": 27,
+      "checks": [
+        "ok  \tcloudenest_go/integration\t156.056s",
+        "ok  \tcloudenest_go/integration\t59.003s"
+      ]
+    },
+    {
+      "id": 153957661683,
+      "run_id": 49949539962,
+      "name": "Server and Agent release (macos-latest)",
+      "conclusion": "success",
+      "top_level_verbose_go_pass": 0,
+      "checks": []
+    },
+    {
+      "id": 153957661761,
+      "run_id": 49949539962,
+      "name": "build-test",
+      "conclusion": "success",
+      "top_level_verbose_go_pass": 464,
+      "checks": [
+        "--- PASS: TestCustomPermissionsKeepSelfSessionAccess (0.42s)",
+        "--- PASS: TestLoginSessionsAreIndependent (0.46s)",
+        "--- PASS: TestClientReadAPIsAndAdminBoundaries (0.47s)",
+        "ok  \tcloudenest_go/integration\t452.646s",
+        "ok  \tcloudenest_go/integration\t97.721s",
+        "ok  \tcloudenest_go/integration\t78.838s",
+        "ok  \tcloudenest_go/integration\t0.006s"
+      ]
+    },
+    {
+      "id": 153957661788,
+      "run_id": 49949539962,
+      "name": "vulnerabilities",
+      "conclusion": "success",
+      "top_level_verbose_go_pass": 0,
+      "checks": [
+        "No vulnerabilities found."
+      ]
+    },
+    {
+      "id": 153957661832,
+      "run_id": 49949539962,
+      "name": "model-schema-baseline",
+      "conclusion": "success",
+      "top_level_verbose_go_pass": 7,
+      "checks": [
+        "ok  \tcloudenest_go/integration\t29.830s",
+        "ok  \tcloudenest_go/integration\t38.109s",
+        "--- PASS: TestMySQLTimeExecutionBackupRestore (3.69s)",
+        "ok  \tcloudenest_go/integration\t4.725s",
+        "ok  \tcloudenest_go/integration\t1.773s",
+        "--- PASS: TestModelSchemaCatalogReplayAndRealAPI (2.46s)",
+        "ok  \tcloudenest_go/integration\t3.493s",
+        "--- PASS: TestDeliveryProductionInventory (1.65s)",
+        "ok  \tcloudenest_go/integration\t2.677s",
+        "--- PASS: TestOriginalModelInitializerUpgrade (46.63s)",
+        "ok  \tcloudenest_go/integration\t47.662s"
+      ]
+    },
+    {
+      "id": 153957661875,
+      "run_id": 49949539962,
+      "name": "pdf-native",
+      "conclusion": "success",
+      "top_level_verbose_go_pass": 60,
+      "checks": []
+    },
+    {
+      "id": 153957661876,
+      "run_id": 49949539962,
+      "name": "workspace-upgrade",
+      "conclusion": "success",
+      "top_level_verbose_go_pass": 3,
+      "checks": [
+        "ok  \tcloudenest_go/integration\t23.879s",
+        "ok  \tcloudenest_go/integration\t12.600s",
+        "ok  \tcloudenest_go/integration\t3.263s"
+      ]
+    },
+    {
+      "id": 153957661955,
+      "run_id": 49949539962,
+      "name": "Server and Agent release (ubuntu-latest)",
+      "conclusion": "success",
+      "top_level_verbose_go_pass": 0,
+      "checks": []
+    },
+    {
+      "id": 153957661968,
+      "run_id": 49949539962,
+      "name": "heif-native",
+      "conclusion": "success",
+      "top_level_verbose_go_pass": 1,
+      "checks": []
+    },
+    {
+      "id": 153957661986,
+      "run_id": 49949539962,
+      "name": "agent-keychain",
+      "conclusion": "success",
+      "top_level_verbose_go_pass": 5,
+      "checks": []
+    },
+    {
+      "id": 153957661310,
+      "run_id": 49949540038,
+      "name": "macOS client (macos-26)",
+      "conclusion": "success",
+      "top_level_verbose_go_pass": 28,
+      "checks": [
+        "✔ Test savedDownloadInvalidatesTheLastReadCountUntilExplicitRefresh() passed after 0.014 seconds.",
+        "--- PASS: TestMacOSClientFileCollaboration (4.32s)",
+        "--- PASS: TestMacOSPublicShareReceiver (30.75s)",
+        "ok  \tcloudenest_go/integration\t217.278s",
+        "ok  \tcloudenest_go/integration\t21.377s",
+        "Built architectures: x86_64 arm64",
+        "Actual archive round trip and seven rejection cases passed",
+        "Actual DMG mount, private installation copy and five guard cases passed"
+      ]
+    },
+    {
+      "id": 153957661812,
+      "run_id": 49949540038,
+      "name": "macOS client (xcode-27)",
+      "conclusion": "success",
+      "top_level_verbose_go_pass": 28,
+      "checks": [
+        "✔ Test savedDownloadInvalidatesTheLastReadCountUntilExplicitRefresh() passed after 0.008 seconds.",
+        "--- PASS: TestMacOSClientFileCollaboration (8.47s)",
+        "--- PASS: TestMacOSPublicShareReceiver (30.88s)",
+        "ok  \tcloudenest_go/integration\t237.802s",
+        "ok  \tcloudenest_go/integration\t15.832s",
+        "Built architectures: x86_64 arm64",
+        "Actual archive round trip and seven rejection cases passed",
+        "Actual DMG mount, private installation copy and five guard cases passed"
+      ]
+    }
+  ],
+  "build_test_suites": [
+    412,
+    2,
+    50
+  ],
+  "local": {
+    "swift": {
+      "registered": 134,
+      "executed": 104,
+      "conditional_skips": 30
+    },
+    "backend_race": {
+      "top_level": 14,
+      "seconds": 191.683
+    },
+    "release": {
+      "architectures": [
+        "arm64",
+        "x86_64"
+      ],
+      "codesign": "adhoc",
+      "checkout_dirty": "docs only",
+      "executable_sha256": "425c5fd2e91f4c3909eb43828776f35284a6383003f2403f5ceb636c638d286d",
+      "dmg_sha256": "d7284ee2075fe537423700033547303e1bb2cdcd72cef92f5b32b58fcda04bab",
+      "zip_sha256": "1ffd0f65710183a986109f518004622090f1a029c5e105d74ad3697ab3ba737e"
+    }
+  }
+}

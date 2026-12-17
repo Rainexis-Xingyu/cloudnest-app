@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "verified_utc": "2026-12-15T15:28:25.154196+00:00",
+  "head": "eac182212362f1e530bc33f84fe1725e469757e3",
+  "tree": "c52f8203f58c096ae8d946ea07e18b82baaf5f80",
+  "pr_merge": "78858d6686d726d8283208820cace24551a70f9e",
+  "runs": [
+    {
+      "event": "pull_request",
+      "id": 49571801917,
+      "name": "Backend verification",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/49571801917"
+    },
+    {
+      "event": "pull_request",
+      "id": 49571801857,
+      "name": "macOS client verification",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/49571801857"
+    },
+    {
+      "event": "push",
+      "id": 49571781867,
+      "name": "Backend verification",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/49571781867"
+    },
+    {
+      "event": "push",
+      "id": 49571781830,
+      "name": "macOS client verification",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Rainhouse-Xingyu/cloudnest-app/actions/runs/49571781830"
+    }
+  ],
+  "pr_jobs": [
+    {
+      "id": 152639060402,
+      "name": "pdf-native",
+      "status": "completed",
+      "conclusion": "success",
+      "decoded_log_utf8_sha256": "4c9db9f05d36c400bd92ae31f12c2e5357d6b4cd32bbc28e0e96f25bddd16c6f",
+      "log_bytes": 56440,
+      "log_characters": 56438,
+      "raw_log_read": true
+    },
+    {
+      "id": 152639060840,
+      "name": "Server and Agent release (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "decoded_log_utf8_sha256": "bebdc9f9f5cd9b4c15cd71268d7be88db1d83e7e927d6131fbd558748aec400b",
+      "log_bytes": 26940,
+      "log_characters": 26938,
+      "raw_log_read": true
+    },
+    {
+      "id": 152639060897,
+      "name": "build-test",
+      "status": "completed",
+      "conclusion": "success",
+      "decoded_log_utf8_sha256": "be5a8c75c76617dbe9863f0ba52566c843998578197b0fb00ddef66e5728585e",
+      "log_bytes": 1342392,
+      "log_characters": 1342390,
+      "raw_log_read": true
+    },
+    {
+      "id": 152639060898,
+      "name": "agent-keychain",
+      "status": "completed",
+      "conclusion": "success",
+      "decoded_log_utf8_sha256": "19fddfbe8e670ffe50f6ac78197716c5d51c9ca19c5cd728087396700e9000cc",
+      "log_bytes": 21693,
+      "log_characters": 21691,
+      "raw_log_read": true
+    },
+    {
+      "id": 152639061008,
+      "name": "agent-native",
+      "status": "completed",
+      "conclusion": "success",
+      "decoded_log_utf8_sha256": "fc790bbf5ed7b91eacb243cee8b9d1159f4de69275d4cbe6793397f328a1c5d1",
+      "log_bytes": 37150,
+      "log_characters": 37148,
+      "raw_log_read": true
+    },
+    {
+      "id": 152639061018,
+      "name": "vulnerabilities",
+      "status": "completed",
+      "conclusion": "success",
+      "decoded_log_utf8_sha256": "f173b84f9e2a4e86e99305429666e9d36e1bc1dd594a8c84f3ee71cdbfe2d29a",
+      "log_bytes": 20619,
+      "log_characters": 20617,
+      "raw_log_read": true
+    },
+    {
+      "id": 152639061037,
+      "name": "heif-native",
+      "status": "completed",
+      "conclusion": "success",
+      "decoded_log_utf8_sha256": "3efe2ec62be59f68667104f5c5f682112151a74be9918abc12d4ee661d9ec914",
+      "log_bytes": 54196,
+      "log_characters": 54186,
+      "raw_log_read": true
+    },
+    {
+      "id": 152639061053,
+      "name": "model-schema-baseline",
+      "status": "completed",
+      "conclusion": "success",
+      "decoded_log_utf8_sha256": "f51da73765b685561d5b294ac223958d99f1de8a60e78d6eef1b299d7a38b70a",
+      "log_bytes": 100086,
+      "log_characters": 100084,
+      "raw_log_read": true
+    },
+    {
+      "id": 152639061060,
+      "name": "Server and Agent release (macos-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "decoded_log_utf8_sha256": "4a994d2611ef9ac27aaa50211faa7801411952e95652aaafc1f5a033fa023fc9",
+      "log_bytes": 28923,
+      "log_characters": 28921,
+      "raw_log_read": true
+    },
+    {
+      "id": 152639061064,
+      "name": "workspace-upgrade",
+      "status": "completed",
+      "conclusion": "success",
+      "decoded_log_utf8_sha256": "c8e3b5a7c7e76787f6104f04aacea176f6f4a616f6016127d9051847c05b36f8",
+      "log_bytes": 41793,
+      "log_characters": 41791,
+      "raw_log_read": true
+    },
+    {
+      "id": 152639051078,
+      "name": "macOS client (macos-26)",
+      "status": "completed",
+      "conclusion": "success",
+      "decoded_log_utf8_sha256": "ec7c9ef209d87fe2ea7dd5770137c5294969eb507ca223ce49161db5ed0bed91",
+      "log_bytes": 677969,
+      "log_characters": 676830,
+      "raw_log_read": true
+    },
+    {
+      "id": 152639051600,
+      "name": "macOS client (xcode-27)",
+      "status": "completed",
+      "conclusion": "success",
+      "decoded_log_utf8_sha256": "813bd3434b4969a5564194ddf8d4b98df73634682be450fc70763cc977631137",
+      "log_bytes": 677288,
+      "log_characters": 675957,
+      "raw_log_read": true
+    }
+  ],
+  "backend_suites": {
+    "full": {
+      "PASS": 412,
+      "FAIL": 0,
+      "SKIP": 0,
+      "package_seconds": 527.048
+    },
+    "network": {
+      "PASS": 2,
+      "FAIL": 0,
+      "SKIP": 0,
+      "package_seconds": 98.435
+    },
+    "ai_protocol": {
+      "PASS": 50,
+      "FAIL": 0,
+      "SKIP": 0,
+      "package_seconds": 95.852
+    }
+  },
+  "native": [
+    {
+      "job_id": 152639051078,
+      "core_go_seconds": 209.022,
+      "non_utc_seconds": 21.418,
+      "release_archive_dmg_guards_executed": true
+    },
+    {
+      "job_id": 152639051600,
+      "core_go_seconds": 288.886,
+      "non_utc_seconds": 22.312,
+      "release_archive_dmg_guards_executed": true
+    }
+  ],
+  "creation_regression": {
+    "test": "TestCreationReceiptsUsePersistedTimes",
+    "subcases": [
+      "folder",
+      "workspace",
+      "version_restore=false",
+      "version_restore=true"
+    ],
+    "case_seconds": 2.69,
+    "all_pass": true
+  },
+  "g01_current_regressions": [
+    {
+      "test": "TestCustomPermissionsKeepSelfSessionAccess",
+      "seconds": 0.54
+    },
+    {
+      "test": "TestLoginSessionsAreIndependent",
+      "seconds": 0.57
+    },
+    {
+      "test": "TestClientReadAPIsAndAdminBoundaries",
+      "seconds": 0.58
+    }
+  ],
+  "vulnerability_result": "2026-12-15T15:08:28.0592660Z No vulnerabilities found.",
+  "limits": [
+    "All twelve PR raw logs were inspected; push workflows checked by terminal metadata, not described as separately read push logs.",
+    "Ordinary Swift output registers 126 cases including conditionally disabled specialist cases; not all 126 are claimed executed.",
+    "CI real-model labels compile only; local actual Ollama inference is recorded separately.",
+    "Both backend releases execute native host CLI smoke only; other architecture builds are not execution claims.",
+    "Fresh CI is not GUI or complete fourteen-step acceptance. Designated G01/G02 formal reviews remain unread; PRs unmerged."
+  ]
+}

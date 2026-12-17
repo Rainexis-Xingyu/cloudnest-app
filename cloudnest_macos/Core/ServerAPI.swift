@@ -212,6 +212,8 @@ struct ServerAPI: Sendable {
             throw ServerError.invalidResponse
         }
     }
+    struct ThumbnailBusy: Error {}
+
     func photoThumbnail(_ origin: ServerOrigin, token: String, fileID: Int64) async throws -> Data {
         guard fileID > 0 else { throw ServerError.invalidOperation }
         let url = origin.endpoint("api/files/\(fileID)/thumbnail").appending(queryItems:[URLQueryItem(name:"size",value:"256")])
@@ -222,6 +224,10 @@ struct ServerAPI: Sendable {
         let (bytes,response) = try await session.bytes(for:request,delegate:requestDelegate)
         defer { bytes.task.cancel() }
         guard let response = response as? HTTPURLResponse else { throw ServerError.invalidResponse }
+        // Only the thumbnail endpoint's explicit one-second backoff is eligible.
+        if response.statusCode == 503, response.value(forHTTPHeaderField: "Retry-After") == "1" {
+            throw ThumbnailBusy()
+        }
         try validateStatus(response.statusCode,login:false,successStatus:200)
         let identity = try DownloadIdentity(response:response)
         guard identity.length > 0, identity.length <= 512*1024,

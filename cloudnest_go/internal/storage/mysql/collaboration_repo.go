@@ -56,6 +56,10 @@ func (r *CollaborationRepo) CreateWorkspace(ctx context.Context, ws *model.Works
 		if err := tx.Create(&row).Error; err != nil {
 			return err
 		}
+		// Include the stored default time and root in the creation receipt.
+		if err := tx.First(ws, ws.ID).Error; err != nil {
+			return err
+		}
 		return workspaceAudit(tx, ownerID, "workspace_create", fmt.Sprintf("workspace_id=%d", ws.ID), clientIP)
 	})
 }
@@ -401,6 +405,11 @@ func appendFileVersionMetadata(tx *gorm.DB, file model.File, storage model.Stora
 	base := file.CurrentVersion
 	row := model.FileVersion{FileID: file.ID, Version: file.CurrentVersion + 1, StorageID: storage.ID, Size: &size, FileType: fileType, SourceVerified: true, CreateUser: &uid, Comment: comment}
 	if err := tx.Create(&row).Error; err != nil {
+		return row, err
+	}
+	// Both append and restore return this row. Keep its database-generated
+	// timestamp identical to subsequent history reads, without changing clocks.
+	if err := tx.First(&row, row.ID).Error; err != nil {
 		return row, err
 	}
 	if err := tx.Model(&file).Updates(map[string]any{"current_version": row.Version, "storage_id": storage.ID, "size": size, "file_type": fileType}).Error; err != nil {

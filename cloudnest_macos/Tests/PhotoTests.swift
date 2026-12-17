@@ -13,7 +13,11 @@ private final class PhotoGate: @unchecked Sendable {
     private let lock = NSLock()
     private var requests: [String:Int] = [:]
     private var stopped: [String:Int] = [:]
-    func start(_ host: String) { lock.lock(); requests[host,default:0] += 1; lock.unlock() }
+    @discardableResult func start(_ host: String) -> Int {
+        lock.lock(); defer { lock.unlock() }
+        requests[host,default:0] += 1
+        return requests[host,default:0]
+    }
     func stop(_ host: String) { lock.lock(); stopped[host,default:0] += 1; lock.unlock() }
     func counts(_ host: String) -> (Int,Int) { lock.lock(); defer { lock.unlock() }; return (requests[host,default:0],stopped[host,default:0]) }
 }
@@ -30,8 +34,19 @@ private final class PhotoProtocol: URLProtocol, @unchecked Sendable {
         if path == "/api/resource/health" || path == "/api/auth/logout" { json(["message":"ok"]); return }
         #expect(request.value(forHTTPHeaderField:"Authorization")?.hasPrefix("Bearer ") == true)
         if path.hasSuffix("/thumbnail") {
-            Self.gate.start(host)
+            let attempt = Self.gate.start(host)
+            if host.hasPrefix("manual-") && path == "/api/files/3/thumbnail" {
+                let count = Self.gate.start(host + path)
+                if count == 1 { respond(503,data:Data()); return }
+                if host == "manual-cancel.photo.test" { return }
+            }
             if host == "bounded.photo.test" { return }
+            if host == "retry.photo.test" && attempt == 1 || host == "busy.photo.test" || host == "logout.photo.test" || host == "cancel.photo.test" {
+                respond(503,data:Data(),headers:["Retry-After":"1"]); return
+            }
+            if host == "forbidden.photo.test" { respond(403,data:Data(),headers:["Retry-After":"1"]); return }
+            if host == "unavailable.photo.test" { respond(503,data:Data()); return }
+            if host == "long.photo.test" { respond(503,data:Data(),headers:["Retry-After":"60"]); return }
             let hash = SHA256.hash(data:Self.thumbnail)
             var body = Self.thumbnail
             if host == "corrupt.photo.test" { body[0] ^= 0xff }
@@ -102,6 +117,91 @@ struct PhotoTests {
         do { _ = try await api.photoThumbnail(ServerOrigin("https://oversize.photo.test"),token:"synthetic",fileID:1); Issue.record("accepted oversized thumbnail") }
         catch { #expect(error as? ServerError == .invalidResponse) }
     }
+    @Test @MainActor func thumbnailBusyRetriesOnceAfterTheAdvertisedSecond() async throws {
+        let host = "retry.photo.test"
+        let state = await session(host)
+        let start = ContinuousClock.now
+        let image = try await state.photoThumbnail(fileID: 1)
+        #expect(image == PhotoProtocol.thumbnail)
+        #expect(start.duration(to: .now) >= .seconds(1))
+        #expect(PhotoProtocol.gate.counts(host).0 == 2)
+    }
+    @Test @MainActor func thumbnailRetryIsBoundedAndSpecificToTheBusyResponse() async {
+        for (host, expected, attempts) in [
+            ("busy.photo.test", ServerError.unavailable, 2),
+            ("unavailable.photo.test", .unavailable, 1),
+            ("long.photo.test", .unavailable, 1),
+            ("forbidden.photo.test", .forbidden, 1)
+        ] {
+            let state = await session(host)
+            do { _ = try await state.photoThumbnail(fileID: 1); Issue.record("unexpected thumbnail") }
+            catch { #expect(error as? ServerError == expected) }
+            #expect(PhotoProtocol.gate.counts(host).0 == attempts)
+        }
+    }
+    @Test @MainActor func thumbnailRetryHonorsCancellationAndSameAccountRelogin() async throws {
+        for host in ["cancel.photo.test", "logout.photo.test"] {
+            let state = await session(host)
+            let pending = Task { try await state.photoThumbnail(fileID: 1) }
+            let deadline = ContinuousClock.now.advanced(by: .seconds(3))
+            while PhotoProtocol.gate.counts(host).0 == 0 {
+                guard ContinuousClock.now < deadline else { pending.cancel(); Issue.record("no first request"); return }
+                try await Task.sleep(for: .milliseconds(5))
+            }
+            if host == "cancel.photo.test" { pending.cancel() }
+            else {
+                await state.signOut()
+                await state.signIn(server: "https://" + host, username: "fixture", password: "fixture")
+            }
+            await #expect(throws: CancellationError.self) { try await pending.value }
+            #expect(PhotoProtocol.gate.counts(host).0 == 1)
+            #expect(state.account?.id == 7)
+        }
+    }
+    @Test @MainActor func manualRetryOnlyRequestsMissingThumbnails() async throws {
+        let host = "manual-retry.photo.test"
+        let state = PhotoState(session: await session(host))
+        try await state.load(PhotoQuery(name: "photo"))
+        #expect(state.thumbnailErrors.keys.sorted() == [3])
+        #expect(state.thumbnails.count == 5)
+        await state.retryFailedThumbnails()
+        #expect(state.thumbnailErrors.isEmpty && state.thumbnails.count == 6)
+        #expect(state.page?.query.name == "photo")
+        await state.retryFailedThumbnails()
+        #expect(PhotoProtocol.gate.counts(host).0 == 7)
+    }
+
+    @Test @MainActor func manualRetryCannotCrossLogins() async throws {
+        let host = "manual-login.photo.test"
+        let session = await session(host)
+        let state = PhotoState(session: session)
+        try await state.load(PhotoQuery())
+        await session.signOut()
+        await session.signIn(server: "https://" + host, username: "fixture", password: "fixture")
+        await state.retryFailedThumbnails()
+        #expect(PhotoProtocol.gate.counts(host).0 == 6)
+        #expect(state.page == nil && state.thumbnails.isEmpty)
+    }
+
+    @Test @MainActor func manualRetryDoesNotOverlapOrRepopulateAfterNavigation() async throws {
+        let host = "manual-cancel.photo.test"
+        let state = PhotoState(session: await session(host))
+        try await state.load(PhotoQuery())
+        let pending = Task { await state.retryFailedThumbnails() }
+        let deadline = ContinuousClock.now.advanced(by: .seconds(3))
+        while PhotoProtocol.gate.counts(host).0 < 7 {
+            guard ContinuousClock.now < deadline else { state.discard(); Issue.record("retry did not start"); return }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let duplicate = Task { await state.retryFailedThumbnails() }
+        await Task.yield()
+        try await state.load(PhotoQuery(name: "empty"))
+        await pending.value
+        await duplicate.value
+        #expect(PhotoProtocol.gate.counts(host).0 == 7)
+        #expect(state.page?.items.isEmpty == true && state.thumbnails.isEmpty && state.thumbnailErrors.isEmpty)
+    }
+
     @Test func keysetNegotiationRejectsDowngradesAndIncompleteMetadata() async throws {
         let api = api(), query = try PhotoQuery()
         let origin = try ServerOrigin("https://keyset-good.photo.test")

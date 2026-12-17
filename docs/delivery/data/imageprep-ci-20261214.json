@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "head": "81540b08da3757712c4a66132c42193b76473818",
+  "merge_checkout_short": "1448861",
+  "verified_utc": "2026-12-14T05:48:00Z",
+  "scope": "All twelve PR raw job logs actually read. Both push workflow conclusions verified; push raw logs not duplicated. Source change is imageprep and its regression; no changed macOS product input.",
+  "workflows": [
+    {
+      "id": 49184998914,
+      "name": "macOS client verification",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 49184998978,
+      "name": "Backend verification",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 49184993296,
+      "name": "Backend verification",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 49184993272,
+      "name": "macOS client verification",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 151306466307,
+      "name": "workspace-upgrade",
+      "status": "completed",
+      "conclusion": "success",
+      "raw_log_read": true,
+      "raw_log_characters": 41787
+    },
+    {
+      "id": 151306466487,
+      "name": "heif-native",
+      "status": "completed",
+      "conclusion": "success",
+      "raw_log_read": true,
+      "raw_log_characters": 54103
+    },
+    {
+      "id": 151306466522,
+      "name": "build-test",
+      "status": "completed",
+      "conclusion": "success",
+      "raw_log_read": true,
+      "raw_log_characters": 1335129
+    },
+    {
+      "id": 151306466569,
+      "name": "Server and Agent release (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "raw_log_read": true,
+      "raw_log_characters": 26615
+    },
+    {
+      "id": 151306466598,
+      "name": "agent-keychain",
+      "status": "completed",
+      "conclusion": "success",
+      "raw_log_read": true,
+      "raw_log_characters": 21764
+    },
+    {
+      "id": 151306466612,
+      "name": "model-schema-baseline",
+      "status": "completed",
+      "conclusion": "success",
+      "raw_log_read": true,
+      "raw_log_characters": 100009
+    },
+    {
+      "id": 151306466628,
+      "name": "agent-native",
+      "status": "completed",
+      "conclusion": "success",
+      "raw_log_read": true,
+      "raw_log_characters": 36992
+    },
+    {
+      "id": 151306466647,
+      "name": "Server and Agent release (macos-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "raw_log_read": true,
+      "raw_log_characters": 28769
+    },
+    {
+      "id": 151306466749,
+      "name": "pdf-native",
+      "status": "completed",
+      "conclusion": "success",
+      "raw_log_read": true,
+      "raw_log_characters": 56526
+    },
+    {
+      "id": 151306467198,
+      "name": "vulnerabilities",
+      "status": "completed",
+      "conclusion": "success",
+      "raw_log_read": true,
+      "raw_log_characters": 20539
+    },
+    {
+      "id": 151306465854,
+      "name": "macOS client (macos-26)",
+      "status": "completed",
+      "conclusion": "success",
+      "raw_log_read": true,
+      "raw_log_characters": 676817
+    },
+    {
+      "id": 151306466180,
+      "name": "macOS client (xcode-27)",
+      "status": "completed",
+      "conclusion": "success",
+      "raw_log_read": true,
+      "raw_log_characters": 676536
+    }
+  ],
+  "backend_groups": [
+    {
+      "pass": 411,
+      "skip": 0,
+      "fail": 0,
+      "result": "2026-12-14T00:39:32.0581852Z ok  \tcloudenest_go/integration\t630.821s"
+    },
+    {
+      "pass": 2,
+      "skip": 0,
+      "fail": 0,
+      "result": "2026-12-14T00:41:26.0929116Z ok  \tcloudenest_go/integration\t98.896s"
+    },
+    {
+      "pass": 50,
+      "skip": 0,
+      "fail": 0,
+      "result": "2026-12-14T00:43:43.2820525Z ok  \tcloudenest_go/integration\t121.655s"
+    },
+    {
+      "pass": 0,
+      "skip": 0,
+      "fail": 0,
+      "result": "2026-12-14T00:43:53.4724074Z ok  \tcloudenest_go/integration\t0.006s [no tests to run]"
+    },
+    {
+      "pass": 0,
+      "skip": 0,
+      "fail": 0,
+      "result": "2026-12-14T00:43:56.8602745Z ok  \tcloudenest_go/integration\t0.007s"
+    },
+    {
+      "pass": 0,
+      "skip": 0,
+      "fail": 0,
+      "result": "2026-12-14T00:44:00.1702297Z ok  \tcloudenest_go/integration\t0.007s [no tests to run]"
+    }
+  ],
+  "native": {
+    "macos26": {
+      "ordinary_swift_registered": 126,
+      "integration_seconds": 203.681,
+      "nonutc_seconds": 15.697,
+      "release": true,
+      "actual_archive_roundtrip": true,
+      "actual_dmg_private_install": true
+    },
+    "xcode27": {
+      "ordinary_swift_registered": 126,
+      "integration_seconds": 273.732,
+      "nonutc_seconds": 27.628,
+      "release": true,
+      "actual_archive_roundtrip": true,
+      "actual_dmg_private_install": true
+    }
+  },
+  "new_pixel_regression": "Current imageprep package ran in go test -race -count=1 ./..., 2.368s; ordinary output is per package, not a named-case log. Local standard-color regression and real-model fixture are separately recorded.",
+  "vulnerability_line": "2026-12-14T00:26:41.8251854Z No vulnerabilities found.",
+  "caveats": [
+    "Ordinary Swift registered count includes conditional opt-in cases; no claim all 126 executed.",
+    "AI model tests compiled in hosted CI; actual inference is from separately bound local evidence.",
+    "No complete continuous fourteen-step GUI run proved by CI.",
+    "PRs unmerged, formal G01/G02 reviews unread."
+  ]
+}

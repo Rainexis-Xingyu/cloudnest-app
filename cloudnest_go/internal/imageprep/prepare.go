@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"image"
+	"image/color"
 	"image/png"
 	"os"
 )
@@ -95,6 +96,12 @@ func orientAndResize(ctx context.Context, src image.Image, orientation, maxEdge 
 		}
 	}
 	dst := image.NewNRGBA(image.Rect(0, 0, dw, dh))
+	// The common decoded PNG layouts can be sampled without boxing two color
+	// values per output pixel. Keep the standard color model for other layouts.
+	nrgba, _ := src.(*image.NRGBA)
+	rgba, _ := src.(*image.RGBA)
+	nrgba64, _ := src.(*image.NRGBA64)
+	rgba64, _ := src.(*image.RGBA64)
 	for y := 0; y < dh; y++ {
 		if err := ctx.Err(); err != nil {
 			return nil, err
@@ -119,8 +126,49 @@ func orientAndResize(ctx context.Context, src image.Image, orientation, maxEdge 
 			case 8:
 				sx, sy = sw-1-oy, ox
 			}
-			dst.Set(x, y, src.At(b.Min.X+sx, b.Min.Y+sy))
+			sx, sy = b.Min.X+sx, b.Min.Y+sy
+			var pixel color.NRGBA
+			switch {
+			case nrgba != nil:
+				pixel = nrgba.NRGBAAt(sx, sy)
+			case rgba != nil:
+				pixel = straightRGBA(rgba.RGBAAt(sx, sy))
+			case nrgba64 != nil:
+				r, g, b, a := nrgba64.NRGBA64At(sx, sy).RGBA()
+				pixel = straightRGBA64(color.RGBA64{R: uint16(r), G: uint16(g), B: uint16(b), A: uint16(a)})
+			case rgba64 != nil:
+				pixel = straightRGBA64(rgba64.RGBA64At(sx, sy))
+			default:
+				pixel = color.NRGBAModel.Convert(src.At(sx, sy)).(color.NRGBA)
+			}
+			dst.SetNRGBA(x, y, pixel)
 		}
 	}
 	return dst, nil
+}
+
+// Match color.NRGBAModel's integer unpremultiplication, including transparent
+// pixels and its truncation rules. RGBA's 8-to-16-bit factor cancels in division.
+func straightRGBA(c color.RGBA) color.NRGBA {
+	if c.A == 255 {
+		return color.NRGBA{R: c.R, G: c.G, B: c.B, A: c.A}
+	}
+	if c.A == 0 {
+		return color.NRGBA{}
+	}
+	a := uint32(c.A)
+	return color.NRGBA{R: uint8(uint32(c.R) * 0xffff / a >> 8),
+		G: uint8(uint32(c.G) * 0xffff / a >> 8), B: uint8(uint32(c.B) * 0xffff / a >> 8), A: c.A}
+}
+
+func straightRGBA64(c color.RGBA64) color.NRGBA {
+	if c.A == 0xffff {
+		return color.NRGBA{R: uint8(c.R >> 8), G: uint8(c.G >> 8), B: uint8(c.B >> 8), A: 255}
+	}
+	if c.A == 0 {
+		return color.NRGBA{}
+	}
+	a := uint32(c.A)
+	return color.NRGBA{R: uint8(uint32(c.R) * 0xffff / a >> 8),
+		G: uint8(uint32(c.G) * 0xffff / a >> 8), B: uint8(uint32(c.B) * 0xffff / a >> 8), A: uint8(c.A >> 8)}
 }

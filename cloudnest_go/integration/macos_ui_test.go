@@ -5,11 +5,15 @@ package integration
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/http/httputil"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -18,6 +22,8 @@ import (
 	"time"
 
 	"cloudenest_go/internal/app"
+	"cloudenest_go/internal/config"
+	"cloudenest_go/internal/indexqueue"
 	"cloudenest_go/model"
 )
 
@@ -77,9 +83,48 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 		rateSetting(t, f, keys[3], "20:00")
 	}
 	aiLive := os.Getenv("CLOUDNEST_NATIVE_UI_AI") == "1"
+	aiFaultMarker := ""
 	if aiLive {
 		f.cfg.AIOllamaBaseURL = "http://127.0.0.1:11434"
+		if os.Getenv("CLOUDNEST_NATIVE_UI_AI_FAULT_PROXY") == "1" {
+			// Only this manual fixture passes through the private proxy. A
+			// marker injects 503 without stopping the shared real model server.
+			aiFaultMarker = filepath.Join(absolute, "model-unavailable")
+			transport := &http.Transport{Proxy: nil}
+			defer transport.CloseIdleConnections()
+			proxy := httputil.NewSingleHostReverseProxy(&url.URL{Scheme: "http", Host: "127.0.0.1:11434"})
+			proxy.Transport = transport
+			provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch r.Method + " " + r.URL.Path {
+				case "GET /api/tags", "POST /api/show", "POST /api/embed", "POST /api/chat", "POST /api/generate":
+				default:
+					http.NotFound(w, r)
+					return
+				}
+				if _, err := os.Stat(aiFaultMarker); err == nil || !errors.Is(err, os.ErrNotExist) {
+					w.Header().Set("Content-Type", "application/json")
+					w.WriteHeader(http.StatusServiceUnavailable)
+					_, _ = io.WriteString(w, `{"error":"private acceptance provider outage"}`)
+					return
+				}
+				proxy.ServeHTTP(w, r)
+			}))
+			defer provider.Close()
+			f.cfg.AIOllamaBaseURL = provider.URL
+		}
 		f.cfg.AIEmbeddingModel = "qwen3-embedding:0.6b"
+		// Real manual acceptance uses the production new-install defaults, not
+		// disposableConfig's one-second provider-failure budget or old 4B
+		// protocol-fixture vision helper. Other integration fixtures retain them.
+		f.cfg.AIOCRModel = config.DefaultVisionModel
+		f.cfg.AIOllamaModel = config.DefaultGenerationModel
+		f.cfg.AITimeoutSec = 120
+		f.cfg.AIPDFBinDir = os.Getenv("CLOUDNEST_TEST_POPPLER_BIN")
+		guide, err := filepath.Abs("../../docs/delivery/11-deployment-guide.md")
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.cfg.AIGuideDocPath = guide
 		f.router = fixtureRouter(app.NewContainer(f.cfg, f.db, f.rdb).NewRouter())
 	}
 	if os.Getenv("CLOUDNEST_NATIVE_UI_LARGE_FILE") == "1" {
@@ -161,7 +206,7 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 				defer func() {
 					traceMu.Lock()
 					defer traceMu.Unlock()
-					data, err := json.Marshal(map[string]any{"path": r.URL.Path, "range": r.Header.Get("Range"),
+					data, err := json.Marshal(map[string]any{"path": nativeUIDownloadPath(r.URL.Path), "range": r.Header.Get("Range"),
 						"if_range": r.Header.Get("If-Range"), "status": observed.status, "written_bytes": observed.written,
 						"etag": observed.Header().Get("ETag"), "utc": time.Now().UTC().Format(time.RFC3339Nano)})
 					if err != nil {
@@ -183,7 +228,7 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 			}
 		}
 		if slow && r.URL.Path == "/api/files/upload/chunk" {
-			r.Body = nativeUIReadCloser{ReadCloser: r.Body, context: r.Context()}
+			r.Body = &nativeUIReadCloser{ReadCloser: r.Body, context: r.Context()}
 		}
 		if slow && strings.HasSuffix(r.URL.Path, "/download") {
 			w = &nativeUIWriter{ResponseWriter: w, context: r.Context()}
@@ -191,7 +236,7 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 		if strings.HasSuffix(r.URL.Path, "/download") && os.Remove(filepath.Join(absolute, "interrupt-next-download")) == nil {
 			writer := &nativeUIInterruptWriter{ResponseWriter: w, remaining: 5 << 20}
 			defer func() {
-				data, err := json.Marshal(map[string]any{"path": r.URL.Path, "range": r.Header.Get("Range"),
+				data, err := json.Marshal(map[string]any{"path": nativeUIDownloadPath(r.URL.Path), "range": r.Header.Get("Range"),
 					"if_range": r.Header.Get("If-Range"), "written_bytes": (5 << 20) - writer.remaining, "interrupted": writer.interrupted})
 				if err != nil {
 					t.Error(err)
@@ -241,6 +286,9 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 		"origin": server.URL, "certificate": certificate, "username": user.Username,
 		"password": "disposable-fixture-password", "directory": absolute, "seed_file_id": seed.ID, "upload_source": source,
 		"version_file_id": versioned.ID,
+	}
+	if aiFaultMarker != "" {
+		manifest["ai_fault_marker"] = aiFaultMarker
 	}
 	if auditSeed != nil {
 		var peer model.User
@@ -318,23 +366,135 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 		content := "数据库迁移方案：MySQL 升级前先备份，并验证迁移后的数据一致性。迁移失败时回滚到已验证的备份。"
 		file := f.upload(t, f.alice, "Project Atlas.md", []byte(content))
 		f.upload(t, f.bob, "Private Atlas.md", []byte(content))
-		worker := textWorker(t, f, f.cfg.AIOllamaBaseURL)
+		if corpus := os.Getenv("CLOUDNEST_NATIVE_UI_FINAL_CORPUS"); corpus != "" {
+			info, err := os.Lstat(corpus)
+			if !filepath.IsAbs(corpus) || err != nil || !info.IsDir() || info.Mode().Perm()&0077 != 0 {
+				t.Fatal("final corpus requires a private absolute directory")
+			}
+			// The committed prior acceptance fixes the input hashes; filenames
+			// carry no scene labels. Original metadata removal and synthetic
+			// camera dates are documented in that receipt, never inferred.
+			raw, err := os.ReadFile("../../docs/delivery/data/native-acceptance-20261204.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var receipt struct {
+				Session struct {
+					Inputs []struct {
+						Name   string `json:"name"`
+						Bytes  int64  `json:"bytes"`
+						SHA256 string `json:"upload_sha256"`
+					} `json:"calendar_fixture_provenance"`
+				} `json:"second_session"`
+			}
+			if err := json.Unmarshal(raw, &receipt); err != nil || len(receipt.Session.Inputs) != 4 {
+				t.Fatal("four fixed natural-photo inputs required", err)
+			}
+			seen := map[string]bool{}
+			for _, input := range receipt.Session.Inputs {
+				switch input.Name {
+				case "Scene A.png", "Scene B.png", "Scene C.png", "Scene D.png":
+				default:
+					t.Fatal("invalid fixed photo name")
+				}
+				if seen[input.Name] {
+					t.Fatal("invalid fixed photo name")
+				}
+				seen[input.Name] = true
+				body, err := os.ReadFile(filepath.Join(corpus, input.Name))
+				if err != nil || int64(len(body)) != input.Bytes || fmt.Sprintf("%x", sha256.Sum256(body)) != input.SHA256 {
+					t.Fatal("natural-photo input hash changed", input.Name, err)
+				}
+				f.upload(t, f.alice, input.Name, body)
+			}
+			invoice, err := os.ReadFile("testdata/images/invoice-synthetic.png")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.upload(t, f.alice, "Receipt scan.png", invoice)
+			f.upload(t, f.alice, "Node configuration.toml", []byte("# Synthetic non-secret configuration\nserverAddr = \"192.0.2.42\"\nserverPort = 17000\n"))
+			manifest["ai_corpus_receipt_sha256"] = fmt.Sprintf("%x", sha256.Sum256(raw))
+		}
+		worker := textWorkerWithVision(t, f, f.cfg.AIOllamaBaseURL, f.cfg.AIOCRModel)
 		ctx, cancel := context.WithCancel(t.Context())
 		defer cancel()
 		for {
 			worked, err := worker.Step(ctx)
-			if err != nil {
+			var failure *indexqueue.Failure
+			if err != nil && !(worked && errors.As(err, &failure) && failure.Code == "unsupported_type" && !failure.Retryable) {
+				var failed []struct {
+					FileID   int64  `json:"file_id"`
+					Filename string `json:"filename"`
+					Status   string `json:"status"`
+					Code     string `json:"error_code" gorm:"column:error_code"`
+					Size     int64  `json:"size"`
+				}
+				if queryErr := f.db.Table("ai_index_job j").Joins("JOIN file f ON f.id=j.file_id").
+					Select("j.file_id,f.filename,j.status,j.error_code,f.size").Where("j.status IN ?", []string{"failed", "retry"}).Scan(&failed).Error; queryErr == nil {
+					data, _ := json.MarshalIndent(failed, "", "  ")
+					if writeErr := os.WriteFile(filepath.Join(absolute, "ai-initial-index-failure.json"), data, 0600); writeErr != nil {
+						t.Error("cannot preserve initial index failure metadata", writeErr)
+					}
+					t.Logf("Initial index failures (synthetic fixture only): %+v", failed)
+				}
 				t.Fatal("real UI model indexing required", err)
 			}
 			if !worked {
 				break
 			}
 		}
+		// Mixed media includes a real MOV for Live Photo playback. It must keep
+		// its explicit unsupported terminal state; every other seeded file is a
+		// supported text/image and must have actual published model output.
+		var initialFiles []model.File
+		if err := f.db.Where("is_folder=0 AND is_deleted=0").Order("id").Find(&initialFiles).Error; err != nil {
+			t.Fatal(err)
+		}
+		var indexed, unsupported int
+		var initialIndexes []model.AIIndexDocument
+		for _, seeded := range initialFiles {
+			job := readIndex(t, f, seeded.ID)
+			var documents, chunks int64
+			if err := f.db.Model(&model.AIIndexDocument{}).Where("file_id=?", seeded.ID).Count(&documents).Error; err != nil {
+				t.Fatal(err)
+			}
+			if err := f.db.Model(&model.AIIndexChunk{}).Where("file_id=?", seeded.ID).Count(&chunks).Error; err != nil {
+				t.Fatal(err)
+			}
+			if strings.EqualFold(filepath.Ext(seeded.Filename), ".mov") {
+				if job.Status != "failed" || job.ErrorCode != "unsupported_type" || documents != 0 || chunks != 0 {
+					t.Fatal("MOV indexing must fail explicitly without publishing results", seeded.ID, job.Status, job.ErrorCode)
+				}
+				unsupported++
+				continue
+			}
+			if job.Status != "done" || job.ErrorCode != "" || documents != 1 || chunks == 0 {
+				t.Fatal("supported UI seed was not indexed", seeded.ID, job.Status, job.ErrorCode, documents, chunks)
+			}
+			var document model.AIIndexDocument
+			if err := f.db.First(&document, "file_id=?", seeded.ID).Error; err != nil {
+				t.Fatal(err)
+			}
+			if document.Generation != job.Generation || document.SourceHash != job.SourceHash || document.EmbeddingModel != f.cfg.AIEmbeddingModel || len(document.ModelDigest) != 64 || int64(document.ChunkCount) != chunks {
+				t.Fatal("UI seed index provenance mismatch", seeded.ID)
+			}
+			if document.ExtractionKind == "image" && (document.VisionModel != f.cfg.AIOCRModel || len(document.VisionDigest) != 64 || document.VisualDescription == "") {
+				t.Fatal("UI image seed lacks actual vision output", seeded.ID)
+			}
+			indexed++
+			initialIndexes = append(initialIndexes, document)
+		}
+		manifest["ai_initial_index_documents"] = initialIndexes
+		manifest["ai_initial_indexed_count"], manifest["ai_initial_unsupported_count"] = indexed, unsupported
+		t.Logf("Initial real model indexing verified: %d supported files published; %d MOV files explicitly unsupported", indexed, unsupported)
 		done := make(chan struct{})
 		go func() { defer close(done); worker.Run(ctx) }()
 		defer func() { cancel(); <-done }()
 		manifest["ai_file_id"] = file.ID
 		manifest["ai_model"] = f.cfg.AIEmbeddingModel
+		manifest["ai_vision_model"] = f.cfg.AIOCRModel
+		manifest["ai_generation_model"] = f.cfg.AIOllamaModel
+		manifest["ai_timeout_seconds"] = f.cfg.AITimeoutSec
 	}
 	if os.Getenv("CLOUDNEST_NATIVE_UI_PERMISSION_ADMIN") == "1" {
 		admin := model.Role{RoleName: "admin"}
@@ -361,7 +521,9 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 	t.Logf("Native UI fixture ready: %s", filepath.Join(absolute, "fixture.json"))
 	ticker := time.NewTicker(250 * time.Millisecond)
 	defer ticker.Stop()
-	timeout := time.NewTimer(20 * time.Minute)
+	// Full manual delivery demonstration spans several separately authenticated
+	// views. This is fixture lifetime only, not any HTTP/model/lease deadline.
+	timeout := time.NewTimer(45 * time.Minute)
 	defer timeout.Stop()
 	for {
 		select {
@@ -377,43 +539,66 @@ func TestMacOSNativeUIFixture(t *testing.T) {
 	}
 }
 
-// Slow only this disposable fixture. Production transfer limits and routes do
-// not depend on this environment variable or these wrappers.
-func nativeUIPace(ctx context.Context) error {
-	select {
-	case <-time.After(50 * time.Millisecond):
-		return nil
-	case <-ctx.Done():
-		return ctx.Err()
+// Never persist a share capability when generic download tracing is enabled.
+func nativeUIDownloadPath(path string) string {
+	if strings.HasPrefix(path, "/api/public/shares/") {
+		return "/api/public/shares/:code/download"
 	}
+	return path
+}
+
+// Pace only this disposable fixture. Charge one delay per 64 KiB per
+// direction, even if multipart parsing or the transport splits the reads.
+type nativeUIPacer struct{ remaining int }
+
+func (p *nativeUIPacer) allowance(ctx context.Context, size int) (int, error) {
+	if err := ctx.Err(); err != nil || size == 0 {
+		return 0, err
+	}
+	if p.remaining == 0 {
+		select {
+		case <-time.After(50 * time.Millisecond):
+			p.remaining = 64 << 10
+		case <-ctx.Done():
+			return 0, ctx.Err()
+		}
+	}
+	return min(size, p.remaining), nil
 }
 
 type nativeUIReadCloser struct {
 	io.ReadCloser
 	context context.Context
+	pace    nativeUIPacer
 }
 
-func (r nativeUIReadCloser) Read(p []byte) (int, error) {
-	if err := nativeUIPace(r.context); err != nil {
+func (r *nativeUIReadCloser) Read(p []byte) (int, error) {
+	count, err := r.pace.allowance(r.context, len(p))
+	if err != nil || count == 0 {
 		return 0, err
 	}
-	return r.ReadCloser.Read(p[:min(len(p), 64<<10)])
+	n, err := r.ReadCloser.Read(p[:count])
+	r.pace.remaining -= n
+	return n, err
 }
 
 type nativeUIWriter struct {
 	http.ResponseWriter
 	context context.Context
+	pace    nativeUIPacer
 }
 
 func (w *nativeUIWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 func (w *nativeUIWriter) Write(p []byte) (int, error) {
 	total := 0
 	for len(p) > 0 {
-		if err := nativeUIPace(w.context); err != nil {
+		count, err := w.pace.allowance(w.context, len(p))
+		if err != nil {
 			return total, err
 		}
-		count := min(len(p), 64<<10)
+
 		n, err := w.ResponseWriter.Write(p[:count])
+		w.pace.remaining -= n
 		total += n
 		p = p[n:]
 		http.NewResponseController(w.ResponseWriter).Flush()

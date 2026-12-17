@@ -140,8 +140,8 @@ GRANT SELECT,EXECUTE,SHOW VIEW ON cloudnest_test.* TO 'cloudnest_schema_reader'@
                     environment['CLOUDNEST_NATIVE_LARGE_FILE'] = '1'
                     if arguments.report:
                         environment['CLOUDNEST_NATIVE_LARGE_FILE_REPORT'] = str(arguments.report.resolve())
-                test = '^TestMacOSNativeLargeFile$' if arguments.large_file else ('^TestMacOSNativeUIFixture$' if ui_fixture else (arguments.test_filter or '^(TestMacOSClientSession|TestMacOSClientFRPRead|TestMacOSClientWorkspaceAccess|TestMacOSClientFileCollaboration|TestMacOSClientShares|TestMacOSClientSettings|TestMacOSClientAudit|TestMacOSClientPhotos|TestMacOSClientSearchPages|TestMacOSPublicShareReceiver|TestMacOSNativePeerBudgetsStayIndependent|TestMacOSNativeUIInterruptsActualHTTP)$'))
-                timeout = '25m' if ui_fixture else '15m'
+                test = '^TestMacOSNativeLargeFile$' if arguments.large_file else ('^TestMacOSNativeUIFixture$' if ui_fixture else (arguments.test_filter or '^(TestMacOSClientSession|TestMacOSClientFRPRead|TestMacOSClientWorkspaceAccess|TestMacOSClientFileCollaboration|TestMacOSClientShares|TestMacOSClientSettings|TestMacOSClientAudit|TestMacOSClientPhotos|TestMacOSClientSearchPages|TestMacOSPublicShareReceiver|TestMacOSNativePeerBudgetsStayIndependent|TestMacOSNativeUIInterruptsActualHTTP|TestMacOSNativeUITransferPacing|TestMacOSNativeUIDownloadTrace)$'))
+                timeout = '50m' if ui_fixture else '15m'
                 command = ['go', 'test', f'-tags={arguments.go_tags}', '-count=1', f'-timeout={timeout}', '-v',
                            './integration', '-run', test]
                 if arguments.large_file:

@@ -8,11 +8,15 @@ import (
 	"fmt"
 	"image"
 	"image/jpeg"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
+	"sync"
 	"testing"
 
+	"cloudenest_go/internal/imageprep"
 	"cloudenest_go/model"
 )
 
@@ -36,7 +40,29 @@ func TestMacOSClientSearchPages(t *testing.T) {
 		row := f.upload(t, f.alice, fmt.Sprintf("Motion-Paged-%03d.mov", i), []byte("synthetic candidate metadata; no video playback claim"))
 		movies[i] = row.ID
 	}
-	server := newNativeTLSServer(f, f.router)
+	// Exercise a real cold-cache admission failure. Keep the first page's
+	// complete image and ordering assertions, including the affected file.
+	release, err := imageprep.ProcessBudget.Acquire(t.Context(), imageprep.MemoryBudget)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release()
+	var once sync.Once
+	busy := make(chan struct{})
+	server := newNativeTLSServer(f, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.HasSuffix(r.URL.Path, "/thumbnail") {
+			f.router.ServeHTTP(w, r)
+			return
+		}
+		observed := &nativeUIResponseWriter{ResponseWriter: w}
+		f.router.ServeHTTP(observed, r)
+		if observed.status == http.StatusServiceUnavailable && w.Header().Get("Retry-After") == "1" {
+			once.Do(func() {
+				release()
+				close(busy)
+			})
+		}
+	}))
 	defer server.Close()
 	root := t.TempDir()
 	certificate := filepath.Join(root, "server.der")
@@ -63,6 +89,11 @@ func TestMacOSClientSearchPages(t *testing.T) {
 	command.Env = append(os.Environ(), "CLOUDNEST_SWIFT_SEARCH_PAGE_FIXTURE="+manifest)
 	output, err := command.CombinedOutput()
 	t.Log(string(output))
+	select {
+	case <-busy:
+	default:
+		t.Error("missing thumbnail saturation response with Retry-After")
+	}
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -7,10 +7,12 @@ struct FileBrowserView: View {
     let session: SessionState
     @State private var browser: FileBrowserState
     @State private var showingInspector = false
+    @State private var showingTransfers = false
     @State private var naming: NameAction?
     @State private var confirmingTrash = false
     @State private var destination: FileDestinationAction?
     @State private var versionFile: FileItem?
+    @State private var videoFile: FileItem?
     @State private var collaboratorsFile: FileItem?
     @State private var sharingFile: FileItem?
     @State private var previewRequest: UUID?
@@ -34,6 +36,9 @@ struct FileBrowserView: View {
             fileTable
                 .disabled(browser.busy)
             listingFooter
+            if !browser.recycleBin && browser.root.canWrite {
+                uploadStatus
+            }
             previewStatus
             fileErrors
         }
@@ -53,6 +58,21 @@ struct FileBrowserView: View {
                 .inspectorColumnWidth(min: 220, ideal: 260, max: 350)
         }
         .quickLookPreview($previewURL)
+        .sheet(item: $videoFile) { file in
+            VideoPlaybackSheet(session: session, file: file)
+        }
+        .sheet(isPresented: $showingTransfers) {
+            VStack(spacing: 0) {
+                TransferListView(transfers: transfers)
+                Divider()
+                HStack {
+                    Spacer()
+                    Button("完成") { showingTransfers = false }.keyboardShortcut(.cancelAction)
+                }
+                .padding()
+            }
+            .frame(minWidth: 560, minHeight: 320)
+        }
         .sheet(item: $destination) { action in
             FileDestinationSheet(session: session, action: action, root: browser.root) { target in
                 Task { await browser.relocate(ids: action.ids, parentID: target, copy: action.copy) }
@@ -177,6 +197,7 @@ struct FileBrowserView: View {
         } primaryAction: { ids in
             if ids.count == 1, let item = browser.items.first(where: { ids.contains($0.id) }) {
                 if item.isDirectory { Task { await browser.open(item) } }
+                else if !browser.recycleBin, VideoStream.format(item) != nil { videoFile = item }
                 else { preparePreview(item) }
             }
         }
@@ -228,6 +249,33 @@ struct FileBrowserView: View {
             .font(.caption)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
+        }
+    }
+
+    @ViewBuilder private var uploadStatus: some View {
+        let uploads = transfers.folderUploads(parentID: browser.parentID)
+        if !uploads.isEmpty {
+            Divider()
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    if uploads.failed > 0 {
+                        Label("\(uploads.failed) 项上传失败", systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.orange)
+                        Text(uploads.failure ?? "请查看传输任务了解各项失败原因。")
+                            .font(.callout)
+                    }
+                    if uploads.pending > 0 {
+                        HStack {
+                            ProgressView().controlSize(.small)
+                            Text("正在处理 \(uploads.pending) 项上传")
+                        }
+                    }
+                    if uploads.paused > 0 { Text("\(uploads.paused) 项上传已暂停") }
+                }
+                Spacer()
+                Button("查看传输") { showingTransfers = true }
+            }
+            .padding(12)
         }
     }
 
@@ -293,7 +341,7 @@ struct FileBrowserView: View {
 
     private var fileActions: FileBrowserActions {
         var actions = FileBrowserActions()
-        guard !browser.busy, naming == nil, destination == nil, versionFile == nil, collaboratorsFile == nil, sharingFile == nil, !confirmingTrash else { return actions }
+        guard !browser.busy, !showingTransfers, naming == nil, destination == nil, versionFile == nil, collaboratorsFile == nil, sharingFile == nil, !confirmingTrash else { return actions }
         actions.refresh = { Task { await browser.reload() } }
         actions.inspector = { showingInspector.toggle() }
         let selected = browser.selectedItems
@@ -418,6 +466,9 @@ struct FileBrowserView: View {
                 if ids.count == 1, let item = browser.items.first(where: { ids.contains($0.id) }) {
                     if item.isDirectory {
                         Button("打开") { Task { await browser.open(item) } }
+                    }
+                    if VideoStream.format(item) != nil {
+                        Button("在线播放…") { videoFile = item }
                     }
                     if !item.isDirectory { Button("快速查看") { preparePreview(item) } }
                     if !item.isDirectory { Button("版本历史…") { versionFile = item } }

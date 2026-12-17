@@ -99,6 +99,12 @@ private struct PhotoGalleryContents: View {
                     Button("上一页") { selected = nil; Task { await state.previous() } }.disabled(state.busy || !state.canPrevious)
                     Button("下一页") { selected = nil; Task { await state.next() } }.disabled(state.busy || !page.hasNext)
                     Spacer()
+                    if !state.thumbnailErrors.isEmpty {
+                        Button("重试未加载的缩略图（\(state.thumbnailErrors.count)）", systemImage: "arrow.clockwise") {
+                            Task { await state.retryFailedThumbnails() }
+                        }
+                        .disabled(!state.canRetryThumbnails)
+                    }
                 }
             } else if state.busy { ProgressView("正在读取照片").frame(maxWidth:.infinity,maxHeight:.infinity) }
             else { Spacer() }

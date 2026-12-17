@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "source_parent": "81540b08da3757712c4a66132c42193b76473818",
+  "worktree_dirty": true,
+  "regression_test": "TestCreationReceiptsUsePersistedTimes",
+  "source_sha256": {
+    "cloudnest_go/internal/storage/mysql/file_repo.go": "34875268dab37ea94d223527c89c28145033f5fa9c309527998d07285a925096",
+    "cloudnest_go/internal/storage/mysql/collaboration_repo.go": "2366b771feff1675d80470f54f9ca780c459b3b7342bfd6f5a55f510574aa8df",
+    "cloudnest_go/integration/creation_receipt_time_test.go": "8a72ea7a6ffbfd18945359639f1873e9a8528f3d8f713b0e7876ec52d0b6a91a"
+  },
+  "root_cause": "MySQL-generated CURRENT_TIMESTAMP defaults are not hydrated by GORM Create into returned structs. Reload new rows by primary key within the existing transaction.",
+  "runs": {
+    "red": {
+      "command": [
+        "python3",
+        "scripts/test-macos-backend.py",
+        "--filter",
+        "^TestCreationReceiptsUsePersistedTimes$",
+        "--mysql-time-zone",
+        "SYSTEM"
+      ],
+      "start": "2026-12-15T14:59:35.227586+00:00",
+      "end": "2026-12-15T14:59:48.678291+00:00",
+      "exit_code": 1,
+      "go": "1.26.12",
+      "race": true,
+      "log_sha256": "5e966879d68f68c579aa23ebd3745d4d1fe9d35590b754773d923fde55270463",
+      "top_level_go_pass": 0,
+      "top_level_go_fail": 1,
+      "top_level_go_skip": 0,
+      "failing_subcases": [
+        "folder",
+        "workspace",
+        "version_restore=false",
+        "version_restore=true"
+      ],
+      "case_seconds": 1.77,
+      "package_seconds": 3.637
+    },
+    "green": {
+      "command": [
+        "python3",
+        "scripts/test-macos-backend.py",
+        "--filter",
+        "^Test(CreationReceiptsUsePersistedTimes|VersionAuthorizationAndConcurrency|ConcurrentVersionRestoreIsAtomic|VersionAuditFailureRollsBackHistoryAndCurrentPointer|WorkspaceMemberConditionalEditsAndCreateOnly|WorkspaceMembershipAuthorityAndAudit)$",
+        "--mysql-time-zone",
+        "SYSTEM"
+      ],
+      "start": "2026-12-15T15:00:41.977408+00:00",
+      "end": "2026-12-15T15:00:59.829999+00:00",
+      "exit_code": 0,
+      "go": "1.26.12",
+      "race": true,
+      "log_sha256": "1dadb79f6f07a20ace680a67fd42965971603db9ce22d227ad1d2698d8335d9b",
+      "top_level_go_pass": 6,
+      "top_level_go_fail": 0,
+      "top_level_go_skip": 0,
+      "case_seconds": 1.32,
+      "package_seconds": 7.691,
+      "receipt_subcases_pass": 4
+    },
+    "green-plus08": {
+      "command": [
+        "python3",
+        "scripts/test-macos-backend.py",
+        "--filter",
+        "^TestCreationReceiptsUsePersistedTimes$",
+        "--mysql-time-zone",
+        "+08:00"
+      ],
+      "start": "2026-12-15T15:04:11.463492+00:00",
+      "end": "2026-12-15T15:04:22.516565+00:00",
+      "exit_code": 0,
+      "go": "1.26.12",
+      "race": true,
+      "log_sha256": "274bdff89c317b8e573e5a46a6c37c3a7df8d6de7cf45e67399b2e63f42422ab",
+      "top_level_go_pass": 1,
+      "top_level_go_fail": 0,
+      "top_level_go_skip": 0,
+      "case_seconds": 1.81,
+      "package_seconds": 4.594,
+      "receipt_subcases_pass": 4
+    },
+    "unit": {
+      "command": [
+        "make",
+        "-C",
+        "cloudnest_go",
+        "check",
+        "test"
+      ],
+      "start": "2026-12-15T15:04:38.273982+00:00",
+      "end": "2026-12-15T15:05:11.591109+00:00",
+      "exit_code": 0,
+      "go": "1.26.12",
+      "race": true,
+      "log_sha256": "b94b92d9316fb2b2b1b53968ba170171714d46f6772c82883e70052427ecebdb",
+      "top_level_go_pass": 0,
+      "top_level_go_fail": 0,
+      "top_level_go_skip": 0,
+      "packages_with_tests_passed": 23
+    },
+    "native": {
+      "command": [
+        "python3",
+        "scripts/test-macos-backend.py",
+        "--filter",
+        "^TestMacOSClientSession$",
+        "--mysql-time-zone",
+        "SYSTEM"
+      ],
+      "start": "2026-12-15T15:04:47.007868+00:00",
+      "end": "2026-12-15T15:05:28.227775+00:00",
+      "exit_code": 0,
+      "go": "1.26.12",
+      "race": true,
+      "log_sha256": "8ee9fd98aa0bb74f4c4e2091ea48f7c3272223a70580f2d50e23cb6cf5f8e146",
+      "top_level_go_pass": 1,
+      "top_level_go_fail": 0,
+      "top_level_go_skip": 0,
+      "swift_filter": "realBackendVersionUpload|realBackendVersionHistory",
+      "default_permissions": {
+        "executed": 2,
+        "failed": 0,
+        "history_seconds": 10.111,
+        "upload_seconds": 12.48
+      },
+      "custom_permissions": {
+        "executed": 0,
+        "conditional_skips": 2
+      },
+      "package_seconds": 36.49
+    }
+  },
+  "limits": [
+    "Disposable database and Redis only; no production data, schema or clock changes.",
+    "No before/after whole-source input inventory was captured for these runs; recorded file hashes identify the reviewed final patch, not a compiler dependency manifest.",
+    "Native Core/Go tests are not GUI acceptance. The custom-permissions Swift cases are conditionally skipped as recorded, not counted as executed.",
+    "New commit CI remains pending; earlier image/security CI receipts bind their actual revisions.",
+    "Complete single fourteen-step demonstration and original requirements audit remain open; specified G01/G02 formal reviews unread; PRs unmerged."
+  ]
+}

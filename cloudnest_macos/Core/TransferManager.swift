@@ -36,6 +36,33 @@ final class TransferManager {
         records.values.filter { $0.identity == session.transferIdentity && $0.previewID == nil }.sorted { $0.createdAt > $1.createdAt }
     }
 
+    // Background failures live on individual records, not in the transient
+    // admission error. Include restored jobs, but never another account's.
+    struct FolderUploads {
+        var pending = 0
+        var failed = 0
+        var paused = 0
+        var failure: String?
+        var isEmpty: Bool { pending + failed + paused == 0 }
+    }
+
+    func folderUploads(parentID: Int64) -> FolderUploads {
+        var summary = FolderUploads()
+        guard let identity = session.transferIdentity else { return summary }
+        for job in records.values where job.identity == identity && job.parentID == parentID && job.direction == .upload {
+            switch job.phase {
+            case .queued, .running, .pausing, .cancelling: summary.pending += 1
+            case .paused: summary.paused += 1
+            case .failed:
+                if summary.failed == 0 { summary.failure = job.error }
+                else if summary.failure != job.error { summary.failure = nil }
+                summary.failed += 1
+            case .completed, .cancelled: break
+            }
+        }
+        return summary
+    }
+
     func activity(_ id: UUID) -> TransferTelemetry.Snapshot? {
         guard let record = records[id], record.phase == .running,
               record.identity == session.transferIdentity else { return nil }
@@ -763,6 +790,15 @@ final class TransferManager {
     private func message(_ error: any Error) -> String {
         if let error = error as? ServerError { return error.localizedDescription }
         if let error = error as? TransferError { return error.localizedDescription }
+        switch (error as? URLError)?.code {
+        case .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed:
+            return "无法连接服务器，请检查服务是否运行及网络连接。"
+        case .notConnectedToInternet, .networkConnectionLost:
+            return "网络连接已断开，请在网络恢复后重试。"
+        case .timedOut:
+            return "服务器响应超时，请稍后重试。"
+        default: break
+        }
         return "传输未完成，请检查网络、磁盘空间和文件访问权限后重试。"
     }
 }

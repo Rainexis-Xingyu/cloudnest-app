@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "checked_utc": "2026-12-13 23:44:35 UTC",
+  "repository": "Rainhouse-Xingyu/cloudnest-app",
+  "prs": [
+    {
+      "number": 12,
+      "state": "open",
+      "draft": true,
+      "merged_at": null,
+      "head": "codex/g11-delivery",
+      "sha": "caf8c70a1b66cd0b2f3d77d35326ad2d296c5f79",
+      "base": "codex/g10-stability",
+      "ancestor_of_current_head": true
+    },
+    {
+      "number": 11,
+      "state": "open",
+      "draft": true,
+      "merged_at": null,
+      "head": "codex/g10-stability",
+      "sha": "a2d60ec7a3d552265c4346decbe343d32fce1a4f",
+      "base": "codex/g09-macos-extensions",
+      "ancestor_of_current_head": true
+    },
+    {
+      "number": 10,
+      "state": "open",
+      "draft": true,
+      "merged_at": null,
+      "head": "codex/g09-macos-extensions",
+      "sha": "dce05f218f263e57577a393442a88679b611b56b",
+      "base": "codex/g08-macos-files",
+      "ancestor_of_current_head": true
+    },
+    {
+      "number": 9,
+      "state": "open",
+      "draft": true,
+      "merged_at": null,
+      "head": "codex/g08-macos-files",
+      "sha": "367acccf0fcb34ffc60583139e9b952f6bf2f1da",
+      "base": "codex/g07-macos-foundation",
+      "ancestor_of_current_head": true
+    },
+    {
+      "number": 8,
+      "state": "open",
+      "draft": true,
+      "merged_at": null,
+      "head": "codex/g07-macos-foundation",
+      "sha": "2117db978e4afc07ccc8839ce30ce8dda039c9ae",
+      "base": "codex/g06-backend-integration",
+      "ancestor_of_current_head": true
+    },
+    {
+      "number": 7,
+      "state": "open",
+      "draft": true,
+      "merged_at": null,
+      "head": "codex/g06-backend-integration",
+      "sha": "c16f12cfc4323c3df6c503badadb078d11448ec0",
+      "base": "codex/g04-ai-indexing",
+      "ancestor_of_current_head": true
+    },
+    {
+      "number": 6,
+      "state": "open",
+      "draft": true,
+      "merged_at": null,
+      "head": "codex/g05-device-identity",
+      "sha": "9d9fafccff0bfddb5af6c1823421655c7796d959",
+      "base": "codex/g03-transfer-foundation",
+      "ancestor_of_current_head": true
+    },
+    {
+      "number": 5,
+      "state": "open",
+      "draft": true,
+      "merged_at": null,
+      "head": "codex/g04-ai-indexing",
+      "sha": "e5fdfc4f02670e26daa8cb9217f268062b646e97",
+      "base": "codex/g03-transfer-foundation",
+      "ancestor_of_current_head": true
+    },
+    {
+      "number": 4,
+      "state": "open",
+      "draft": true,
+      "merged_at": null,
+      "head": "codex/g03-transfer-foundation",
+      "sha": "a34ba25dc4f851f06dd8042a813547d50f50ad1f",
+      "base": "codex/g02-file-consistency",
+      "ancestor_of_current_head": true
+    },
+    {
+      "number": 3,
+      "state": "open",
+      "draft": true,
+      "merged_at": null,
+      "head": "codex/g02-file-consistency",
+      "sha": "a4eaaf0cd9dad56404747f5b62120d6aa94becbc",
+      "base": "codex/g01-security-foundation",
+      "ancestor_of_current_head": true
+    },
+    {
+      "number": 2,
+      "state": "open",
+      "draft": true,
+      "merged_at": null,
+      "head": "codex/g01-security-foundation",
+      "sha": "588a187cdfb8500874d6059459695fd30e533037",
+      "base": "codex/g00-audit-baseline",
+      "ancestor_of_current_head": true
+    },
+    {
+      "number": 1,
+      "state": "open",
+      "draft": true,
+      "merged_at": null,
+      "head": "codex/g00-audit-baseline",
+      "sha": "4462b749221c521dcb500bc952a6f71138a75c03",
+      "base": "cloudnest",
+      "ancestor_of_current_head": true
+    }
+  ],
+  "review_scope": "PR metadata only. Formal reviews on PR2/PR3 were not read.",
+  "all_open_draft_unmerged": true,
+  "head_at_audit": "caf8c70a1b66cd0b2f3d77d35326ad2d296c5f79"
+}

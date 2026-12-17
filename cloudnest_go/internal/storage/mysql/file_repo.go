@@ -246,6 +246,11 @@ func (r *FileRepo) CreateFolderRecord(ctx context.Context, uid int64, name strin
 		if err := tx.Create(&folder).Error; err != nil {
 			return err
 		}
+		// MySQL supplies the timestamps; Create does not hydrate its defaults.
+		// Read within the mutation transaction so the receipt matches the row.
+		if err := tx.First(&folder, folder.ID).Error; err != nil {
+			return err
+		}
 		if err := quota.CheckMetadata(tx, uid, contract.FileEntries); err != nil {
 			return err
 		}
