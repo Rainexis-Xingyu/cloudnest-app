@@ -35,6 +35,11 @@ private final class PhotoProtocol: URLProtocol, @unchecked Sendable {
         #expect(request.value(forHTTPHeaderField:"Authorization")?.hasPrefix("Bearer ") == true)
         if path.hasSuffix("/thumbnail") {
             let attempt = Self.gate.start(host)
+            if host.hasPrefix("manual-") && path == "/api/files/3/thumbnail" {
+                let count = Self.gate.start(host + path)
+                if count == 1 { respond(503,data:Data()); return }
+                if host == "manual-cancel.photo.test" { return }
+            }
             if host == "bounded.photo.test" { return }
             if host == "retry.photo.test" && attempt == 1 || host == "busy.photo.test" || host == "logout.photo.test" || host == "cancel.photo.test" {
                 respond(503,data:Data(),headers:["Retry-After":"1"]); return
@@ -153,6 +158,50 @@ struct PhotoTests {
             #expect(state.account?.id == 7)
         }
     }
+    @Test @MainActor func manualRetryOnlyRequestsMissingThumbnails() async throws {
+        let host = "manual-retry.photo.test"
+        let state = PhotoState(session: await session(host))
+        try await state.load(PhotoQuery(name: "photo"))
+        #expect(state.thumbnailErrors.keys.sorted() == [3])
+        #expect(state.thumbnails.count == 5)
+        await state.retryFailedThumbnails()
+        #expect(state.thumbnailErrors.isEmpty && state.thumbnails.count == 6)
+        #expect(state.page?.query.name == "photo")
+        await state.retryFailedThumbnails()
+        #expect(PhotoProtocol.gate.counts(host).0 == 7)
+    }
+
+    @Test @MainActor func manualRetryCannotCrossLogins() async throws {
+        let host = "manual-login.photo.test"
+        let session = await session(host)
+        let state = PhotoState(session: session)
+        try await state.load(PhotoQuery())
+        await session.signOut()
+        await session.signIn(server: "https://" + host, username: "fixture", password: "fixture")
+        await state.retryFailedThumbnails()
+        #expect(PhotoProtocol.gate.counts(host).0 == 6)
+        #expect(state.page == nil && state.thumbnails.isEmpty)
+    }
+
+    @Test @MainActor func manualRetryDoesNotOverlapOrRepopulateAfterNavigation() async throws {
+        let host = "manual-cancel.photo.test"
+        let state = PhotoState(session: await session(host))
+        try await state.load(PhotoQuery())
+        let pending = Task { await state.retryFailedThumbnails() }
+        let deadline = ContinuousClock.now.advanced(by: .seconds(3))
+        while PhotoProtocol.gate.counts(host).0 < 7 {
+            guard ContinuousClock.now < deadline else { state.discard(); Issue.record("retry did not start"); return }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let duplicate = Task { await state.retryFailedThumbnails() }
+        await Task.yield()
+        try await state.load(PhotoQuery(name: "empty"))
+        await pending.value
+        await duplicate.value
+        #expect(PhotoProtocol.gate.counts(host).0 == 7)
+        #expect(state.page?.items.isEmpty == true && state.thumbnails.isEmpty && state.thumbnailErrors.isEmpty)
+    }
+
     @Test func keysetNegotiationRejectsDowngradesAndIncompleteMetadata() async throws {
         let api = api(), query = try PhotoQuery()
         let origin = try ServerOrigin("https://keyset-good.photo.test")

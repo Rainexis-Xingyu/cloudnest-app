@@ -1,5 +1,7 @@
 # CloudNest 整改工作台
 
+2026-12-16 UTC：[同环境验收](G11-NATIVE-ACCEPTANCE.md#12-月-16-日真实依赖复测)完成分进程断点传输、真实模型降级恢复、三协议重启与清除、Live Photo 播放与撤权、审计导出和就绪检查，明确区分窗口及 API。原始失败和[缩略图恢复](THUMBNAIL-RETRY.md)均有记录。十四步全程 GUI 演示尚未完成。
+
 2026-12-15 UTC：[原始需求与证据核对](../delivery/REQUIREMENTS-AUDIT.md)已将架构/安全、文件、AI十四项、FRP十四项、原生交互和十二份材料列入83项对照，并保留最终GUI缺项。交付文案/问题登记的旧状态已更正，历史性能和漏洞数量保持实际来源；12个阶段PR均重新核实未合并。此审计不代替完整单轮演示或指定G01/G02正式Review。
 
 2026-12-15 UTC：[目录、空间与版本创建回执时间](CREATION-RECEIPT-TIMES.md)已在真实 MySQL 四条路径复现零时间并修复；六项权限/并发/回滚回归、+08:00、原生版本 Core/Go 和 23 包无缓存 race/vet/build 通过。`81540b0` 的[四条工作流、十二项 PR 原始日志](../delivery/data/imageprep-ci-20261214.json)已核实成功；新时间修复 CI 单独验收。最新连续 GUI 部分完成及超时已[归档](G11-NATIVE-ACCEPTANCE.md)，完整单轮及总需求审计继续，指定正式 Review 未读、PR 不合并。

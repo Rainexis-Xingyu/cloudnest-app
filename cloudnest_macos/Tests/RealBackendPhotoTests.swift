@@ -42,6 +42,12 @@ extension RealBackendTests {
         }
         let page = try #require(gallery.page)
         let expected: Set<Int64> = ["owner","cancelled"].contains(f.role) ? [f.image_id,f.static_id] : [f.image_id,f.private_id]
+        if f.role == "owner" {
+            #expect(gallery.thumbnails.isEmpty && Set(gallery.thumbnailErrors.keys) == expected)
+            #expect(gallery.canRetryThumbnails)
+            await gallery.retryFailedThumbnails()
+            #expect(!gallery.canRetryThumbnails)
+        }
         #expect(Set(page.items.map(\.id)) == expected && gallery.thumbnails.count == 2 && gallery.thumbnailErrors.isEmpty)
         for data in gallery.thumbnails.values {
             let source = try #require(CGImageSourceCreateWithData(data as CFData,nil))

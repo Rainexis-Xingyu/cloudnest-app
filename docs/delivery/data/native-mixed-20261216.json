@@ -1,0 +1,923 @@
+{
+  "commit": "15c51e4975393f3b191815cbeaa83fce5f89b014",
+  "started_utc": "2026-12-16T07:30:05.558646+00:00",
+  "input_count": 636,
+  "platform": "27.2.1 arm64",
+  "mode": "private pinned TLS, memory sessions, native windows + independent HTTP clients",
+  "full_14_step_gui_pass": false,
+  "native_entry_sha256": "6babf472d3c0c0a3c6b7bc115d1dd85576bb19e07819876f624ea3858a7a427c",
+  "tls_cert_sha256": "468174fd18ae990a0a1e10568e30f9819a8acd23224c319f4ec3eb4f6f2980d9",
+  "screenshots_private": {
+    "01-empty.jpg": "3147e9e2206ff18be4ed7082262a2cb37ee35b781c71b1dd618c72517d5393d2",
+    "01-focus.jpg": "a601e70703f947459768d0d8d45d019ba4e282cf3511354eace6cffefa4e4c07",
+    "01-login.jpg": "0023a405cb7f0e85e3c9d1fb591020fb29001bcd21ce6ea70c01cc1aa8b788b7",
+    "01-tabs.jpg": "208efbec940d89e58ffe12696670fdf2cf782ab8dd974ca208fd05bd7f350657",
+    "02-drop.jpg": "77023bca3404a96a23f4d5a681c58b043ba4fa84bc6e9ca396f49905d35925bd",
+    "02-empty.jpg": "21e730cd9f2d4354ba870b2bd5fc0383beb5e71ae236e1bf82d09858321b68a8",
+    "02-filter.jpg": "e84d71c7bc3020c90d20385c9a766f991f1dd0cb9815e27f0e74aacedf4f6685",
+    "02-filtered.jpg": "a4a9943c72c5afbf4ba9e8099180f042b97d4025b183a7baceacaf327fb40083",
+    "02-inspector.jpg": "7c283f260e208b392d34c8599e5398ca8ebc24bf0af31b81549bf067ab824379",
+    "02-preview.jpg": "53ce296d0cacffa2566a77bb5d99365c19a8e1d6ee1096c7e4e2df996c22f4ef",
+    "08-coast.jpg": "f8aaa52ea99670f96dc1331a2ca739d585aec8a9a70c12095e03d8dc4c2eae6e",
+    "08-index.jpg": "2210db99ce29c1b49368cad74465934339946a68ce0e9c2a17a3c11c282b05b1",
+    "08-invoice.jpg": "8c755727c592ddddc24ecd51c09cd933f46aabe1b185f014e4b5b78533e6515e",
+    "08-ip.jpg": "1ca21e6fa3c16cc52adde59ac3362836eb1d55e5e9792cd1bb8e166c79a39260",
+    "09-fallback.jpg": "a63b610a86ef931e6f2b2ff16b3213f0e1394ff2e608011a2ad443101c2d971f",
+    "09-rebuilt.jpg": "5053c91ef0027dcca17408cbe69075c9b6dde85a4169f1ffe72727b39192dd8e",
+    "09-restored.jpg": "1588b7ff506c6b14222b1bf26a4e1d426518496849d027e60d26debff90011bc",
+    "12-busy.jpg": "1f4d5f47885d7edf4bce7d99431332805870284d6da1d36ba34de10ae58b1ae3",
+    "12-pair.jpg": "b6313e3f2597cce314173e6105d4dbd6689f5a17d0ce00ddc134e8fb30839909",
+    "12-peer-forbidden.jpg": "827b35381e94b4f1bf28f273e796887b406dcb0e138a87e26df272167e0cd5e3",
+    "12-peer.jpg": "352a2a6c006a773ad9064de1c3b3ee5574e7ee36658bac806d09952ddea153de",
+    "12-photos.jpg": "e975c679df8404ffbf05c27aaba761b2b81473411e8ce1ca4bba71fcac29f002",
+    "12-played.jpg": "3b8b7ea389a71bf1331df9850824139d1bea95493f43f9d4a5ed1334e7f17e33",
+    "12-playing.jpg": "ec9168c0c9c6c70019234a962292f0c2320173851a9aa6f6f33aba80281fc9a1",
+    "12-reloaded.jpg": "544cdb7ee0f8de1b54d143ec80941ada98f0da4c603646a60025dc75fc58183a",
+    "12-revoked.jpg": "b2b593e9d00396020a5d34ed14b8cd7130819de02def7123d9efc9ddf7895eb1",
+    "13-export.jpg": "0a7cba0a861fecbb0349ce00219d9a94f278dd1e0b2583cbc904aab0744b61df",
+    "13-exported.jpg": "f269ab00a0b3e7cfa2e343290fba8dfdea3bea2de24724f5b5eb7d8024b676de",
+    "13-filter.jpg": "74ed40eb0a4ed2d4126d2c5a2bc269556cb32a0ed8834a849d44299b9b0149e8",
+    "14-alice.jpg": "f8eae3d61a35014e6cd41d28d2ce5808707124134fd630bc75df2fb45886bdef",
+    "14-bob.jpg": "6b39df8e643457d4879d3c477c8ebb8c2362568b6932ec022ccadd9c7d757339"
+  },
+  "files": [
+    {
+      "utc": "2026-12-16T07:46:38.327044+00:00",
+      "route": "/files/19/download",
+      "status": 200,
+      "actor": "alice",
+      "method": "GET",
+      "length": 127,
+      "sha256": "455084cf248e36ca36754f6ec6e03aa1c4f8a8b0c669df74298d198bbc9d4e03",
+      "etag": "\"sha256-455084cf248e36ca36754f6ec6e03aa1c4f8a8b0c669df74298d198bbc9d4e03\""
+    },
+    {
+      "utc": "2026-12-16T07:46:38.391719+00:00",
+      "route": "/files/20/download",
+      "status": 200,
+      "actor": "alice",
+      "method": "GET",
+      "length": 64,
+      "sha256": "b0a342854835b9d0978ca66e36b3efb20a871a04528a595958891113fb8a3c45",
+      "etag": "\"sha256-b0a342854835b9d0978ca66e36b3efb20a871a04528a595958891113fb8a3c45\""
+    }
+  ],
+  "large_file": {
+    "source_and_download_sha256": "4d0759745c19640d796991af0d7412e0a54841a62fd6e34ea5c1b52a1ad12b35",
+    "resume_bytes": 5242880,
+    "trace": [
+      {
+        "etag": "\"sha256-4d0759745c19640d796991af0d7412e0a54841a62fd6e34ea5c1b52a1ad12b35\"",
+        "if_range": "",
+        "path": "/api/files/21/download",
+        "range": "bytes=0-",
+        "status": 206,
+        "utc": "2026-12-16T07:48:11.317838Z",
+        "written_bytes": 5242880
+      },
+      {
+        "etag": "\"sha256-4d0759745c19640d796991af0d7412e0a54841a62fd6e34ea5c1b52a1ad12b35\"",
+        "if_range": "\"sha256-4d0759745c19640d796991af0d7412e0a54841a62fd6e34ea5c1b52a1ad12b35\"",
+        "path": "/api/files/21/download",
+        "range": "bytes=5242880-",
+        "status": 206,
+        "utc": "2026-12-16T07:49:01.359228Z",
+        "written_bytes": 61866157
+      }
+    ],
+    "full_chunk_latency_ms": [
+      3633.07,
+      3566.32,
+      3566.34,
+      3561.2,
+      3574.79,
+      3585.55,
+      3580.19,
+      3579.56,
+      3588.79,
+      3587.95,
+      3583.77,
+      3589.31,
+      3578.28,
+      3605.34,
+      3595.59,
+      3580.03
+    ]
+  },
+  "model": {
+    "embedding": [
+      "qwen3-embedding:0.6b"
+    ],
+    "vision": [
+      "qwen3-vl:2b-instruct"
+    ],
+    "embedding_digest": [
+      "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d"
+    ],
+    "vision_digest": [
+      "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e"
+    ],
+    "indexed": 14,
+    "unsupported_mov": 1,
+    "corpus_sha256": "5b8cb2a17f71ffdf5356c9fbd9f06fb622fc6024521f0cf74b30a16b01153b93"
+  },
+  "observations": [
+    {
+      "utc": "2026-12-16T07:47:12.274354+00:00",
+      "action": "pause",
+      "epoch": 1,
+      "confirmed": 4194304
+    },
+    {
+      "utc": "2026-12-16T07:47:12.356746+00:00",
+      "action": "resume",
+      "epoch": 2
+    },
+    {
+      "utc": "2026-12-16T07:48:25.409422+00:00",
+      "action": "history",
+      "version": 4,
+      "sha": [
+        "894be253157d677ae957d79f3534e60baff2752a6e785ec06ae048d61dba658e",
+        "3bafc4641aeb1bc4f8c9b145d6886c47c71bd94bc348781fbda352f7660ec2a4",
+        "e3da79113a9518d96596a0831806fd9bbd04f9ab88bf37ef6ceb27ac50593823",
+        "894be253157d677ae957d79f3534e60baff2752a6e785ec06ae048d61dba658e"
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:48:26.208711+00:00",
+      "action": "history",
+      "version": 5,
+      "sha": [
+        "894be253157d677ae957d79f3534e60baff2752a6e785ec06ae048d61dba658e",
+        "3bafc4641aeb1bc4f8c9b145d6886c47c71bd94bc348781fbda352f7660ec2a4",
+        "e3da79113a9518d96596a0831806fd9bbd04f9ab88bf37ef6ceb27ac50593823",
+        "894be253157d677ae957d79f3534e60baff2752a6e785ec06ae048d61dba658e",
+        "3bafc4641aeb1bc4f8c9b145d6886c47c71bd94bc348781fbda352f7660ec2a4"
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:48:26.455417+00:00",
+      "action": "workspace",
+      "id": 3,
+      "folder": 22
+    },
+    {
+      "utc": "2026-12-16T07:48:31.993933+00:00",
+      "action": "public-verified",
+      "sha256": "da92a2dbbc61507ddcec740d14b019f98209a972ce40911d8d282e164a4f3811",
+      "length": 78,
+      "details": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "requests": 9
+    },
+    {
+      "utc": "2026-12-16T07:48:36.253556+00:00",
+      "action": "search",
+      "question": "数据库升级前如何备份和验证迁移后的数据一致性",
+      "actor": "alice",
+      "mode": "hybrid",
+      "warnings": [],
+      "names": [
+        "Project Atlas.md",
+        "Continuous migration.md"
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:48:36.325384+00:00",
+      "action": "search",
+      "question": "帮我找一下购买电脑的发票",
+      "actor": "alice",
+      "mode": "hybrid",
+      "warnings": [],
+      "names": [
+        "Receipt scan.png"
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:48:36.393379+00:00",
+      "action": "search",
+      "question": "192.0.2.42",
+      "actor": "alice",
+      "mode": "hybrid",
+      "warnings": [],
+      "names": [
+        "Node configuration.toml",
+        "Receipt scan.png",
+        "Continuous notes.txt",
+        "Preview.txt"
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:48:36.449905+00:00",
+      "action": "search",
+      "question": "去年在海边拍的照片",
+      "actor": "alice",
+      "mode": "hybrid",
+      "warnings": [
+        "capture_time_uses_exif_camera_local_calendar"
+      ],
+      "names": [
+        "Scene A.png"
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:48:36.575041+00:00",
+      "action": "search",
+      "question": "数据库迁移方案",
+      "actor": "bob",
+      "mode": "hybrid",
+      "warnings": [],
+      "names": [
+        "Private Atlas.md"
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:48:48.780409+00:00",
+      "action": "search",
+      "question": "数据库迁移方案",
+      "actor": "alice",
+      "mode": "hybrid",
+      "warnings": [],
+      "names": [
+        "Project Atlas.md",
+        "Continuous migration.md"
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:48:48.844877+00:00",
+      "action": "search",
+      "question": "数据库迁移方案",
+      "actor": "bob",
+      "mode": "hybrid",
+      "warnings": [],
+      "names": [
+        "Private Atlas.md"
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:48:48.857879+00:00",
+      "action": "isolation",
+      "owner": 10,
+      "peer": 11
+    },
+    {
+      "utc": "2026-12-16T07:48:49.371045+00:00",
+      "action": "search",
+      "question": "数据库迁移方案",
+      "actor": "alice",
+      "mode": "keyword_fallback",
+      "warnings": [
+        "embedding_unavailable"
+      ],
+      "names": [
+        "Continuous migration.md"
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:48:59.767285+00:00",
+      "action": "search",
+      "question": "数据库迁移方案",
+      "actor": "bob",
+      "mode": "keyword_fallback",
+      "warnings": [
+        "embedding_unavailable"
+      ],
+      "names": [
+        "Private Atlas.md"
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:49:01.053286+00:00",
+      "action": "search",
+      "question": "雪松计划蓝绿切换账本校验和",
+      "actor": "alice",
+      "mode": "hybrid",
+      "warnings": [],
+      "names": [
+        "Project Atlas.md",
+        "Continuous notes.txt",
+        "Preview.txt"
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:49:01.053385+00:00",
+      "action": "rebuild",
+      "generation": 3,
+      "result": "Project Atlas.md"
+    },
+    {
+      "utc": "2026-12-16T07:49:11.070638+00:00",
+      "action": "commands",
+      "history": [
+        {
+          "action": "deploy_config",
+          "config_id": 2,
+          "status": "leased",
+          "result_code": ""
+        }
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:49:14.728584+00:00",
+      "action": "commands",
+      "history": [
+        {
+          "action": "deploy_config",
+          "config_id": 2,
+          "status": "succeeded",
+          "result_code": "ok"
+        }
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:49:14.870651+00:00",
+      "action": "claims",
+      "n": 3,
+      "ids": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:49:20.511762+00:00",
+      "action": "commands",
+      "history": [
+        {
+          "action": "stop",
+          "config_id": 0,
+          "status": "succeeded",
+          "result_code": "ok"
+        },
+        {
+          "action": "deploy_config",
+          "config_id": 2,
+          "status": "succeeded",
+          "result_code": "ok"
+        }
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:49:20.644137+00:00",
+      "action": "claims",
+      "n": 3,
+      "ids": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:49:26.758544+00:00",
+      "action": "commands",
+      "history": [
+        {
+          "action": "start",
+          "config_id": 0,
+          "status": "succeeded",
+          "result_code": "ok"
+        },
+        {
+          "action": "stop",
+          "config_id": 0,
+          "status": "succeeded",
+          "result_code": "ok"
+        },
+        {
+          "action": "deploy_config",
+          "config_id": 2,
+          "status": "succeeded",
+          "result_code": "ok"
+        }
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:49:34.002439+00:00",
+      "action": "claims",
+      "n": 3,
+      "ids": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:49:35.035363+00:00",
+      "action": "claims",
+      "n": 3,
+      "ids": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:49:36.054919+00:00",
+      "action": "claims",
+      "n": 3,
+      "ids": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:49:37.062980+00:00",
+      "action": "claims",
+      "n": 0,
+      "ids": []
+    },
+    {
+      "utc": "2026-12-16T07:49:48.139798+00:00",
+      "action": "commands",
+      "history": [
+        {
+          "action": "start",
+          "config_id": 0,
+          "status": "failed",
+          "result_code": "config_invalid"
+        },
+        {
+          "action": "forget_config",
+          "config_id": 0,
+          "status": "succeeded",
+          "result_code": "ok"
+        },
+        {
+          "action": "start",
+          "config_id": 0,
+          "status": "succeeded",
+          "result_code": "ok"
+        },
+        {
+          "action": "stop",
+          "config_id": 0,
+          "status": "succeeded",
+          "result_code": "ok"
+        },
+        {
+          "action": "deploy_config",
+          "config_id": 2,
+          "status": "succeeded",
+          "result_code": "ok"
+        }
+      ]
+    },
+    {
+      "utc": "2026-12-16T07:49:48.272814+00:00",
+      "action": "claims",
+      "n": 0,
+      "ids": []
+    },
+    {
+      "utc": "2026-12-16T07:49:48.365343+00:00",
+      "action": "quota",
+      "old": null,
+      "new": "1",
+      "actual": "1",
+      "status": 200
+    },
+    {
+      "utc": "2026-12-16T07:49:48.377701+00:00",
+      "action": "quota",
+      "old": null,
+      "new": "2",
+      "actual": "1",
+      "status": 409
+    },
+    {
+      "utc": "2026-12-16T07:49:57.813188+00:00",
+      "action": "507",
+      "result": {
+        "code": "metadata_quota_exceeded",
+        "error": "metadata quantity quota exceeded",
+        "resource": "file_entries"
+      }
+    },
+    {
+      "utc": "2026-12-16T07:49:57.892805+00:00",
+      "action": "quota",
+      "old": "1",
+      "new": "100000",
+      "actual": "100000",
+      "status": 200
+    }
+  ],
+  "anonymous": {
+    "requests": 9,
+    "bearer_or_cookie": false,
+    "trace": [
+      {
+        "etag": "\"sha256-da92a2dbbc61507ddcec740d14b019f98209a972ce40911d8d282e164a4f3811\"",
+        "if_range": "",
+        "path": "/api/public/shares/:code/download",
+        "range": "",
+        "status": 200,
+        "utc": "2026-12-16T07:48:29.85644Z",
+        "written_bytes": 78
+      },
+      {
+        "etag": "\"sha256-da92a2dbbc61507ddcec740d14b019f98209a972ce40911d8d282e164a4f3811\"",
+        "if_range": "",
+        "path": "/api/public/shares/:code/download",
+        "range": "bytes=6-15",
+        "status": 206,
+        "utc": "2026-12-16T07:48:31.208908Z",
+        "written_bytes": 10
+      },
+      {
+        "etag": "",
+        "if_range": "",
+        "path": "/api/public/shares/:code/download",
+        "range": "",
+        "status": 404,
+        "utc": "2026-12-16T07:48:31.932274Z",
+        "written_bytes": 27
+      }
+    ]
+  },
+  "frp": {
+    "binary_sha256": {
+      "agent": "a3ac9718df88f93f742d7a9f39a3803a4d8c9a327879cb723796b2b9784784f7",
+      "frpc": "7aaaba058dbeeedc86be876c44912c4f33756ab3e6e7a085f8d7af7814a073c1",
+      "frps": "96165f1f8bb462d234d1c374e35176d5cf05c24dd16f710b75e33af45376dc74"
+    },
+    "probes": [
+      {
+        "utc": "2026-12-16T07:49:11.162440+00:00",
+        "stage": "deployed",
+        "nonce": "/g11-0b6b5f876bd544b681a1912fc7a8f112",
+        "ports": {
+          "control": 51919,
+          "http": 51920,
+          "https": 51921,
+          "tcp": 51922,
+          "upstream_http": 51917,
+          "upstream_https": 51918
+        },
+        "results": {
+          "tcp": {
+            "error": "ConnectionRefusedError"
+          },
+          "http": {
+            "status": 404,
+            "exact_nonce": false,
+            "tls_verified_sni": false
+          },
+          "https": {
+            "error": "SSLError"
+          }
+        }
+      },
+      {
+        "utc": "2026-12-16T07:49:14.792874+00:00",
+        "stage": "after-receipt",
+        "nonce": "/g11-e148089f51f54e9cac6ae4a0d9916fac",
+        "ports": {
+          "control": 51919,
+          "http": 51920,
+          "https": 51921,
+          "tcp": 51922,
+          "upstream_http": 51917,
+          "upstream_https": 51918
+        },
+        "results": {
+          "tcp": {
+            "status": 200,
+            "exact_nonce": true,
+            "tls_verified_sni": false
+          },
+          "http": {
+            "status": 200,
+            "exact_nonce": true,
+            "tls_verified_sni": false
+          },
+          "https": {
+            "status": 200,
+            "exact_nonce": true,
+            "tls_verified_sni": true
+          }
+        }
+      },
+      {
+        "utc": "2026-12-16T07:49:20.566874+00:00",
+        "stage": "stopped",
+        "nonce": "/g11-6df66b0e89b44eb3826b00ef9c9425a7",
+        "ports": {
+          "control": 51919,
+          "http": 51920,
+          "https": 51921,
+          "tcp": 51922,
+          "upstream_http": 51917,
+          "upstream_https": 51918
+        },
+        "results": {
+          "tcp": {
+            "error": "ConnectionRefusedError"
+          },
+          "http": {
+            "status": 404,
+            "exact_nonce": false,
+            "tls_verified_sni": false
+          },
+          "https": {
+            "error": "SSLError"
+          }
+        }
+      },
+      {
+        "utc": "2026-12-16T07:49:26.821247+00:00",
+        "stage": "started",
+        "nonce": "/g11-eb1fa899659c47c88871950b301766b6",
+        "ports": {
+          "control": 51919,
+          "http": 51920,
+          "https": 51921,
+          "tcp": 51922,
+          "upstream_http": 51917,
+          "upstream_https": 51918
+        },
+        "results": {
+          "tcp": {
+            "status": 200,
+            "exact_nonce": true,
+            "tls_verified_sni": false
+          },
+          "http": {
+            "status": 200,
+            "exact_nonce": true,
+            "tls_verified_sni": false
+          },
+          "https": {
+            "status": 200,
+            "exact_nonce": true,
+            "tls_verified_sni": true
+          }
+        }
+      },
+      {
+        "utc": "2026-12-16T07:49:33.916909+00:00",
+        "stage": "restarted",
+        "nonce": "/g11-599b92fa53d542dd9a78c50eae6bbff8",
+        "ports": {
+          "control": 51919,
+          "http": 51920,
+          "https": 51921,
+          "tcp": 51922,
+          "upstream_http": 51917,
+          "upstream_https": 51918
+        },
+        "results": {
+          "tcp": {
+            "status": 200,
+            "exact_nonce": true,
+            "tls_verified_sni": false
+          },
+          "http": {
+            "status": 200,
+            "exact_nonce": true,
+            "tls_verified_sni": false
+          },
+          "https": {
+            "status": 200,
+            "exact_nonce": true,
+            "tls_verified_sni": true
+          }
+        }
+      },
+      {
+        "utc": "2026-12-16T07:49:37.122359+00:00",
+        "stage": "forgotten",
+        "nonce": "/g11-24594829eb5345a2b1ce2e783858d378",
+        "ports": {
+          "control": 51919,
+          "http": 51920,
+          "https": 51921,
+          "tcp": 51922,
+          "upstream_http": 51917,
+          "upstream_https": 51918
+        },
+        "results": {
+          "tcp": {
+            "error": "ConnectionRefusedError"
+          },
+          "http": {
+            "status": 404,
+            "exact_nonce": false,
+            "tls_verified_sni": false
+          },
+          "https": {
+            "error": "SSLError"
+          }
+        }
+      },
+      {
+        "utc": "2026-12-16T07:49:48.195345+00:00",
+        "stage": "invalid",
+        "nonce": "/g11-b096e8944c124dfbaaeb4f5ad9159a48",
+        "ports": {
+          "control": 51919,
+          "http": 51920,
+          "https": 51921,
+          "tcp": 51922,
+          "upstream_http": 51917,
+          "upstream_https": 51918
+        },
+        "results": {
+          "tcp": {
+            "error": "ConnectionRefusedError"
+          },
+          "http": {
+            "status": 404,
+            "exact_nonce": false,
+            "tls_verified_sni": false
+          },
+          "https": {
+            "error": "SSLError"
+          }
+        }
+      }
+    ],
+    "restarts": [
+      {
+        "stage": "original-normal-stop",
+        "pid": 87950,
+        "state": "Z",
+        "utc": "2026-12-16T07:49:29.021557+00:00"
+      },
+      {
+        "stage": "replacement-start",
+        "pid": 89490,
+        "utc": "2026-12-16T07:49:29.026012+00:00"
+      },
+      {
+        "stage": "replacement-stop",
+        "pid": 89490,
+        "exit_code": 0,
+        "forced": false,
+        "utc": "2026-12-16T07:49:38.186299+00:00"
+      },
+      {
+        "stage": "replacement-restart",
+        "pid": 89508,
+        "utc": "2026-12-16T07:49:38.188607+00:00"
+      },
+      {
+        "stage": "replacement-stop",
+        "pid": 89508,
+        "exit_code": 0,
+        "forced": false,
+        "utc": "2026-12-16T07:49:49.367427+00:00"
+      }
+    ]
+  },
+  "audit_csv": {
+    "size": 244,
+    "sha256": "acfd608d55d62d33352b541a2e2a76e458151e5dfb4038a282114473e1c5d0f2",
+    "settings_update": 2,
+    "gui_identical": true
+  },
+  "http": {
+    "/auth/logout": [
+      200,
+      200
+    ],
+    "/auth/me": [
+      200,
+      401,
+      401
+    ],
+    "/admin/metrics": [
+      403,
+      200
+    ],
+    "/readyz": [
+      200,
+      503,
+      200
+    ],
+    "/healthz": [
+      200,
+      200
+    ],
+    "/files/3/versions/1/restore": [
+      409,
+      200
+    ],
+    "/files/3/versions/2/restore": [
+      403,
+      200
+    ],
+    "/ai/index/rebuild": [
+      202,
+      409
+    ],
+    "/settings": [
+      200,
+      200,
+      200,
+      200,
+      409,
+      200,
+      200,
+      200
+    ],
+    "/files/folders": [
+      403,
+      200,
+      507,
+      200
+    ]
+  },
+  "fixture": {
+    "exit_code": 0,
+    "finished_utc": "2026-12-16T08:02:43.091847+00:00",
+    "source_unchanged": true,
+    "frp_cleanup": {
+      "forced_stop": false,
+      "stopped": true,
+      "utc": "2026-12-16T08:02:40.786287Z"
+    }
+  },
+  "additional_client": {
+    "scope": "separate pre-commit Swift build on same private backend; first two requests for file 15 injected with HTTP 503 and Retry-After 1, other thumbnails forwarded",
+    "source_sha256": {
+      "cloudnest_macos/App/PhotosView.swift": "bcb2e380aa670e5a574ae625bbaaef55f8cb8857db4f1bda9dcb7df17ce2ee35",
+      "cloudnest_macos/Core/SessionState.swift": "5193552e1a2e23b09c590ccf4ac9d1c5844a4912605363340fe2e98a467ed12e",
+      "cloudnest_macos/Core/PhotoState.swift": "c28fa6da818ba2b91a46231d6494951e3ec8df0f74f3439df24dfb09aae106c9"
+    },
+    "binary_sha256": "285cbb8dffc6352ebb50827e1d246d8e3701e1991adfcb9f82d86f48fde71375",
+    "requests": [
+      {
+        "utc": "2026-12-16T08:02:08.010631+00:00",
+        "action": "ui-forwarded",
+        "route": "/api/files/7/thumbnail",
+        "status": 200,
+        "length": 1676
+      },
+      {
+        "utc": "2026-12-16T08:02:08.014918+00:00",
+        "action": "ui-forwarded",
+        "route": "/api/files/5/thumbnail",
+        "status": 200,
+        "length": 1687
+      },
+      {
+        "utc": "2026-12-16T08:02:08.019815+00:00",
+        "action": "ui-forwarded",
+        "route": "/api/files/16/thumbnail",
+        "status": 200,
+        "length": 3750
+      },
+      {
+        "utc": "2026-12-16T08:02:08.033875+00:00",
+        "action": "ui-forwarded",
+        "route": "/api/files/12/thumbnail",
+        "status": 200,
+        "length": 9134
+      },
+      {
+        "utc": "2026-12-16T08:02:08.037831+00:00",
+        "action": "ui-injected",
+        "route": "/api/files/15/thumbnail",
+        "status": 503
+      },
+      {
+        "utc": "2026-12-16T08:02:08.055461+00:00",
+        "action": "ui-forwarded",
+        "route": "/api/files/13/thumbnail",
+        "status": 200,
+        "length": 9134
+      },
+      {
+        "utc": "2026-12-16T08:02:08.071413+00:00",
+        "action": "ui-forwarded",
+        "route": "/api/files/14/thumbnail",
+        "status": 200,
+        "length": 28993
+      },
+      {
+        "utc": "2026-12-16T08:02:09.136184+00:00",
+        "action": "ui-injected",
+        "route": "/api/files/15/thumbnail",
+        "status": 503
+      },
+      {
+        "utc": "2026-12-16T08:02:19.576996+00:00",
+        "action": "ui-forwarded",
+        "route": "/api/files/15/thumbnail",
+        "status": 200,
+        "length": 12543
+      }
+    ],
+    "screenshots_private": {
+      "retry-after.jpg": "d38cd9426d59cd8ecd43f17420647b0ad2278ca80086b8993c6e75677fa003be",
+      "retry-before.jpg": "04a9ce3c456fdee955735ea016b150f194cf0f24f3e046e92a565bc645afbcd2"
+    }
+  }
+}

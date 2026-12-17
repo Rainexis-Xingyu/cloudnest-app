@@ -18,6 +18,7 @@ import (
 	"testing"
 	"time"
 
+	"cloudenest_go/internal/imageprep"
 	"cloudenest_go/model"
 )
 
@@ -132,7 +133,23 @@ func TestMacOSClientPhotos(t *testing.T) {
 	stopped := make(chan cancelledMedia, 1)
 	var traceMu sync.Mutex
 	pinned, unpinned := map[string]int{}, map[string]int{}
+	// Hold the real image budget through both owner requests and both
+	// automatic retries. The manual action must recover the existing page.
+	release, err := imageprep.ProcessBudget.Acquire(t.Context(), imageprep.MemoryBudget)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release()
+	var busy atomic.Int32
 	server := newNativeTLSServer(f, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/thumbnail") && busy.Load() < 4 {
+			observed := &nativeUIResponseWriter{ResponseWriter: w}
+			f.router.ServeHTTP(observed, r)
+			if observed.status == http.StatusServiceUnavailable && w.Header().Get("Retry-After") == "1" && busy.Add(1) == 4 {
+				release()
+			}
+			return
+		}
 		if slow.Load() && r.URL.Path == fmt.Sprintf("/api/files/%d/versions/1/download", media.Video.ID) {
 			observed := &nativeMediaHeldWriter{ResponseWriter: w, ctx: r.Context(), marker: marker}
 			w = observed
@@ -233,6 +250,9 @@ func TestMacOSClientPhotos(t *testing.T) {
 			t.Log(string(output))
 			if err != nil {
 				t.Fatal(err)
+			}
+			if role == "owner" && busy.Load() != 4 {
+				t.Fatalf("wanted four actual busy responses, got %d", busy.Load())
 			}
 			if role == "cancelled" {
 				slow.Store(false)

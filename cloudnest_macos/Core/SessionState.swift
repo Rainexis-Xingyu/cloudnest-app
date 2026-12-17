@@ -14,7 +14,12 @@ final class SessionState {
     private(set) var busy = false
     private(set) var error: String?
     private(set) var restored = false
-    private var saved: SavedSession?
+    // A new login may have the same server and user ID as the previous one.
+    // Let short-lived views detect this without retaining the bearer token.
+    private(set) var loginID = UUID()
+    private var saved: SavedSession? {
+        didSet { if saved != oldValue { loginID = UUID() } }
+    }
     private let api: ServerAPI
     private let vault: any SessionVault
 
