@@ -12,6 +12,7 @@ struct FileBrowserView: View {
     @State private var confirmingTrash = false
     @State private var destination: FileDestinationAction?
     @State private var versionFile: FileItem?
+    @State private var videoFile: FileItem?
     @State private var collaboratorsFile: FileItem?
     @State private var sharingFile: FileItem?
     @State private var previewRequest: UUID?
@@ -57,6 +58,9 @@ struct FileBrowserView: View {
                 .inspectorColumnWidth(min: 220, ideal: 260, max: 350)
         }
         .quickLookPreview($previewURL)
+        .sheet(item: $videoFile) { file in
+            VideoPlaybackSheet(session: session, file: file)
+        }
         .sheet(isPresented: $showingTransfers) {
             VStack(spacing: 0) {
                 TransferListView(transfers: transfers)
@@ -193,6 +197,7 @@ struct FileBrowserView: View {
         } primaryAction: { ids in
             if ids.count == 1, let item = browser.items.first(where: { ids.contains($0.id) }) {
                 if item.isDirectory { Task { await browser.open(item) } }
+                else if !browser.recycleBin, VideoStream.format(item) != nil { videoFile = item }
                 else { preparePreview(item) }
             }
         }
@@ -461,6 +466,9 @@ struct FileBrowserView: View {
                 if ids.count == 1, let item = browser.items.first(where: { ids.contains($0.id) }) {
                     if item.isDirectory {
                         Button("打开") { Task { await browser.open(item) } }
+                    }
+                    if VideoStream.format(item) != nil {
+                        Button("在线播放…") { videoFile = item }
                     }
                     if !item.isDirectory { Button("快速查看") { preparePreview(item) } }
                     if !item.isDirectory { Button("版本历史…") { versionFile = item } }

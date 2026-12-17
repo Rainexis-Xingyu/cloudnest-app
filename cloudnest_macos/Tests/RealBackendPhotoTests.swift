@@ -1,6 +1,7 @@
 import Foundation
 import CryptoKit
 import ImageIO
+import AVFoundation
 import Testing
 @testable import CloudNestCore
 
@@ -97,6 +98,32 @@ extension RealBackendTests {
             let binding = LivePhotoBindingState(session:session,image:still)
             await binding.load(try PhotoQuery())
             let video = try #require(binding.page?.items.first { $0.id == f.video_id })
+            let online = try VideoStream(session: session, file: video, version: video.currentVersion)
+            defer { online.close() }
+            let generator = AVAssetImageGenerator(asset: online.asset)
+            generator.requestedTimeToleranceBefore = .zero
+            generator.requestedTimeToleranceAfter = .zero
+            let first = try await generator.image(at: .zero)
+            let later = try await generator.image(at: CMTime(value: 2, timescale: 1))
+            #expect(first.image.width == 320 && first.image.height == 240)
+            #expect(later.actualTime.seconds == 2)
+            let firstPixels = try #require(first.image.dataProvider?.data)
+            let laterPixels = try #require(later.image.dataProvider?.data)
+            #expect(!CFEqual(firstPixels, laterPixels))
+            let player = AVPlayer(playerItem: AVPlayerItem(asset: online.asset))
+            player.isMuted = true
+            let sought = await player.seek(to: CMTime(value: 1, timescale: 1),
+                                           toleranceBefore: .zero, toleranceAfter: .zero)
+            #expect(sought)
+            player.play()
+            let playbackDeadline = ContinuousClock.now.advanced(by: .seconds(10))
+            while player.currentTime().seconds < 1.2 && player.status != .failed && ContinuousClock.now < playbackDeadline {
+                try await Task.sleep(for: .milliseconds(25))
+            }
+            #expect(player.currentTime().seconds >= 1.2)
+            player.pause()
+            player.replaceCurrentItem(with: nil)
+            online.close()
             await binding.bind(video)
             let pair = try #require(binding.receipt)
             #expect(binding.locked && binding.error == nil && pair.image.currentVersion == 1 && pair.video.currentVersion == 1)
@@ -119,6 +146,15 @@ extension RealBackendTests {
             let page = try await session.livePhotos(page:1)
             let pair = try #require(page.items.first)
             #expect(page.items.count == 1 && pair.id == f.pair_id)
+            let source = try VideoStream(session: session, file: pair.video, version: pair.video.currentVersion)
+            defer { source.close() }
+            let split = pair.video.size / 2
+            var head = Data(), tail = Data()
+            try await source.read(split..<pair.video.size) { tail.append($0) }
+            try await source.read(0..<split) { head.append($0) }
+            #expect(TransferDisk.hex(SHA256.hash(data: head + tail)) == f.video_sha256)
+            source.close()
+            await #expect(throws: ServerError.sessionChanged) { try await source.read(0..<1) { _ in Issue.record("Closed video delivered data") } }
             await preview.load(.livePhoto(pair))
             #expect(preview.error == nil && preview.urls.count == 2)
             if preview.urls.count == 2 {
@@ -133,6 +169,10 @@ extension RealBackendTests {
             await #expect(throws:ServerError.forbidden) { try await session.livePhoto(id:f.pair_id) }
             await #expect(throws:ServerError.forbidden) { try await session.bindLivePhoto(imageID:f.image_id,videoID:f.video_id,expectedIdentity:identity) }
             if f.role == "revoked" {
+                let video = try #require(f.pair).video
+                let source = try VideoStream(session: session, file: video, version: video.currentVersion)
+                defer { source.close() }
+                await #expect(throws: ServerError.forbidden) { try await source.read(0..<1) { _ in Issue.record("Revoked video delivered data") } }
                 await preview.load(.livePhoto(try #require(f.pair)))
                 #expect(preview.urls.isEmpty && preview.error == ServerError.forbidden.localizedDescription)
                 await preview.close()

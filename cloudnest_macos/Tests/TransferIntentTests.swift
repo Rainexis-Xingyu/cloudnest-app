@@ -62,6 +62,21 @@ private final class IntentProtocol: URLProtocol, @unchecked Sendable {
 
 @Suite(.serialized)
 struct TransferIntentTests {
+    @Test @MainActor func videoRejectsAReplacementLoginEvenForTheSameUser() async throws {
+        let session = await intentSession()
+        let file = FileItem(id: 7, filename: "Movie.MP4", parentID: 0, isFolder: 0, size: 120,
+                            currentVersion: 2, updateTime: "", fileType: "mp4")
+        let video = try VideoStream(session: session, file: file, version: file.currentVersion)
+        defer { video.close() }
+        let previous = session.transferIdentity
+        await session.signOut()
+        await session.signIn(server: "https://first-intent.test", username: "fixture", password: "fixture")
+        #expect(previous == session.transferIdentity)
+        await #expect(throws: ServerError.sessionChanged) {
+            try await video.read(0..<12) { _ in Issue.record("Old playback crossed session boundary") }
+        }
+    }
+
     @Test @MainActor func offlineFolderUploadsRemainVisibleBeforeAReceipt() async throws {
         let state = await intentSession()
         await state.signOut()
