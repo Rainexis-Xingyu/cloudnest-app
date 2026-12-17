@@ -22,6 +22,7 @@ var (
 	ErrNotFound             = errors.New("not found")
 	ErrForbidden            = errors.New("forbidden")
 	ErrFolderNotEmpty       = errors.New("folder is not empty")
+	ErrMoveBeforeRevoke     = errors.New("move the item out of the shared folder before revoking its owner’s write access")
 	ErrConflict             = errors.New("conflict")
 	ErrStorageIntegrity     = errors.New("stored content failed integrity verification")
 	ErrInternal             = errors.New("internal error")

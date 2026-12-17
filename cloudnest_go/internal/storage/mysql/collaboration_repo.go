@@ -268,6 +268,25 @@ func (r *CollaborationRepo) ChangeFilePermission(ctx context.Context, change con
 				}
 			}
 		}
+		// Move and revoke serialize on the same file row. A direct child
+		// cannot stay in someone else's personal folder after withdrawing
+		// that owner's write access. Move it out before withdrawing access.
+		if permission != "write" && file.ParentID != 0 {
+			var parent model.File
+			err := tx.Clauses(clause.Locking{Strength: "SHARE"}).First(&parent, file.ParentID).Error
+			if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+				return err
+			}
+			if parent.UserID == targetUserID {
+				var writes int64
+				if err := tx.Model(&model.FilePermission{}).Where("file_id=? AND user_id=? AND permission='write'", fileID, targetUserID).Count(&writes).Error; err != nil {
+					return err
+				}
+				if writes > 0 {
+					return contract.ErrMoveBeforeRevoke
+				}
+			}
+		}
 		action := "file_permission_revoke"
 		if permission == "" {
 			result := tx.Where("file_id=? AND user_id=?", fileID, targetUserID).Delete(&model.FilePermission{})

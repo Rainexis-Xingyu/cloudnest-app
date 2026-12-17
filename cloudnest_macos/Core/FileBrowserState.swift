@@ -6,6 +6,11 @@ import Observation
 final class FileBrowserState {
     private(set) var items: [FileItem] = []
     private(set) var folders: [FileItem] = []
+    var isSharedPersonalDestination: Bool {
+        guard root.workspaceID == nil, let folder = folders.last else { return false }
+        return folder.userID == nil || folder.userID != identity?.userID
+    }
+
     private(set) var busy = false
     private(set) var error: String?
     private(set) var loaded = false

@@ -365,6 +365,8 @@ func writeFilePermissionError(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, contract.ErrInvalidInput):
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid file permission condition"})
+	case errors.Is(err, contract.ErrMoveBeforeRevoke):
+		c.JSON(http.StatusConflict, gin.H{"error": contract.ErrMoveBeforeRevoke.Error(), "code": "move_before_revoke"})
 	case errors.Is(err, contract.ErrConflict):
 		c.JSON(http.StatusConflict, gin.H{"error": "file permission changed; refresh before retrying"})
 	case errors.Is(err, contract.ErrForbidden):

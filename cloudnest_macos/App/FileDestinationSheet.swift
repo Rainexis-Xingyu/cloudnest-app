@@ -42,6 +42,10 @@ struct FileDestinationSheet: View {
                 }
             }
             .buttonStyle(.borderless)
+            if browser.isSharedPersonalDestination {
+                Text(action.copy ? "副本占用你的配额，目标文件夹所有者可读写整个副本。" : "移动前，请先为目标文件夹所有者授予所选项目的读写权限。")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
             List(browser.visibleItems) { item in
                 Button {
                     Task { await browser.open(item) }

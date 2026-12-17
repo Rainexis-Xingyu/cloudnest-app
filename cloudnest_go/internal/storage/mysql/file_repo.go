@@ -235,15 +235,12 @@ func (r *FileRepo) CreateFolderRecord(ctx context.Context, uid int64, name strin
 		if err != nil {
 			return err
 		}
-		ws, err := destinationWorkspace(tx, parentID)
+		ws, err := lockedDestination(tx, parentID)
 		if err != nil {
 			return err
 		}
 		folder = model.File{UserID: uid, Filename: finalName, ParentID: parentID, IsFolder: 1}
-		if ws.ID != 0 {
-			folder.WorkspaceID = &ws.ID
-		}
-		if err := tx.Create(&folder).Error; err != nil {
+		if err := ws.publish(tx, &folder); err != nil {
 			return err
 		}
 		// MySQL supplies the timestamps; Create does not hydrate its defaults.
@@ -356,7 +353,7 @@ func (r *FileRepo) MoveFiles(ctx context.Context, uid int64, fileIDs []int64, ta
 		if err := requireWriteParent(tx, uid, targetParentID); err != nil {
 			return err
 		}
-		dest, err := destinationWorkspace(tx, targetParentID)
+		dest, err := lockedDestination(tx, targetParentID)
 		if err != nil {
 			return err
 		}
@@ -400,6 +397,9 @@ func (r *FileRepo) MoveFiles(ctx context.Context, uid int64, fileIDs []int64, ta
 				}
 			}
 			if src.ParentID != targetParentID {
+				if err := dest.requireExistingAccess(tx, src); err != nil {
+					return err
+				}
 				finalName, err := allocateFileName(tx, src.UserID, targetParentID, src.Filename, src.IsFolder == 1, src.ID, true)
 				if err != nil {
 					return err
@@ -437,7 +437,7 @@ func (r *FileRepo) CopyFiles(ctx context.Context, uid int64, fileIDs []int64, ta
 		if err := requireWriteParent(tx, uid, targetParentID); err != nil {
 			return err
 		}
-		dest, err := destinationWorkspace(tx, targetParentID)
+		dest, err := lockedDestination(tx, targetParentID)
 		if err != nil {
 			return err
 		}
@@ -517,6 +517,13 @@ func (r *FileRepo) RestoreFromRecycleBin(ctx context.Context, uid, fileID int64,
 			return err
 		}
 		if err := requireWriteParent(tx, uid, restored.ParentID); err != nil {
+			return err
+		}
+		dest, err := lockedDestination(tx, restored.ParentID)
+		if err != nil {
+			return err
+		}
+		if err := dest.requireExistingAccess(tx, restored); err != nil {
 			return err
 		}
 		finalName, err := allocateFileName(tx, restored.UserID, restored.ParentID, restored.Filename, restored.IsFolder == 1, restored.ID, true)
@@ -931,7 +938,7 @@ func (r *FileRepo) CompleteUploadPersist(ctx context.Context, uid int64, parentI
 			}
 			createdFile = target
 		} else {
-			ws, err := destinationWorkspace(tx, parentID)
+			ws, err := lockedDestination(tx, parentID)
 			if err != nil {
 				return err
 			}
@@ -940,10 +947,7 @@ func (r *FileRepo) CompleteUploadPersist(ctx context.Context, uid int64, parentI
 				return err
 			}
 			createdFile = model.File{UserID: uid, Filename: finalName, ParentID: parentID, IsFolder: 0, FileType: strings.TrimPrefix(strings.ToLower(filepath.Ext(finalName)), "."), Size: mergedSize, StorageID: &selected.ID}
-			if ws.ID != 0 {
-				createdFile.WorkspaceID = &ws.ID
-			}
-			if err := tx.Create(&createdFile).Error; err != nil {
+			if err := ws.publish(tx, &createdFile); err != nil {
 				return err
 			}
 			if err := indexqueue.Enqueue(tx, createdFile.ID, false); err != nil {
@@ -1301,7 +1305,7 @@ type copyTraversal struct {
 	children  map[int64][]model.File
 }
 
-func copyNodeForFileRepo(tx *gorm.DB, newOwnerID int64, src model.File, targetParentID int64, dest model.Workspace, traversal *copyTraversal) (int64, error) {
+func copyNodeForFileRepo(tx *gorm.DB, newOwnerID int64, src model.File, targetParentID int64, dest fileDestination, traversal *copyTraversal) (int64, error) {
 	if src.IsFolder != 0 && src.StorageID != nil {
 		return 0, contract.ErrStorageIntegrity
 	}
@@ -1337,10 +1341,7 @@ func copyNodeForFileRepo(tx *gorm.DB, newOwnerID int64, src model.File, targetPa
 		CurrentVersion: 1,
 		IsDeleted:      0,
 	}
-	if dest.ID != 0 {
-		newNode.WorkspaceID = &dest.ID
-	}
-	if err := tx.Create(&newNode).Error; err != nil {
+	if err := dest.publish(tx, &newNode); err != nil {
 		return 0, err
 	}
 

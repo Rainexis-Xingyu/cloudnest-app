@@ -31,6 +31,12 @@ struct FileBrowserView: View {
             if !browser.recycleBin && !browser.folders.isEmpty {
                 breadcrumbs
                     .disabled(browser.busy)
+                if browser.isSharedPersonalDestination {
+                    Label("上传或新建的项目占用你的配额，文件夹所有者可读写。", systemImage: "person.2")
+                        .font(.callout).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 10).padding(.bottom, 8)
+                }
                 Divider()
             }
             fileTable
