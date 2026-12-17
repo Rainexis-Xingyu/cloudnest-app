@@ -129,6 +129,7 @@ final class FileVersionState {
         guard !busy else { return }
         busy = true
         error = nil
+        notice = nil
         defer { busy = false }
         do { try await readHistory() }
         catch is CancellationError { clearHistory() }
@@ -179,6 +180,7 @@ final class FileVersionState {
 
     func download(_ version: FileVersionItem, to destination: URL, transfers: TransferManager) async {
         error = nil
+        notice = nil
         do {
             try checkIdentity()
             guard items.contains(version) else { throw ServerError.invalidOperation }
@@ -189,13 +191,13 @@ final class FileVersionState {
 
     func upload(_ source: URL, expectedCurrentVersion: Int, comment: String, transfers: TransferManager) async -> UUID? {
         guard !busy else { return nil }
+        notice = nil
         guard loaded, currentVersion == expectedCurrentVersion else {
             error = "版本列表已变化，请刷新并重新选择上传。"
             return nil
         }
         busy = true
         error = nil
-        notice = nil
         defer { busy = false }
         do {
             try checkIdentity()

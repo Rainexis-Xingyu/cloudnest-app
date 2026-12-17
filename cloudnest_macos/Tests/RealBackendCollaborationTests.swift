@@ -92,9 +92,22 @@ extension RealBackendTests {
             try await api.addFileCollaborator(origin, token: try #require(readerVault.read()?.token), fileID: file.id, username: third, permission: .read)
             Issue.record("Writer could delegate on the server")
         } catch { #expect(error as? ServerError == .forbidden) }
+        // A writer can successfully restore an older version, then lose access
+        // while that same history sheet is still open.
+        _ = try await owner.restoreVersion(fileID: file.id, version: 1, baseVersion: 1)
+        let history = FileVersionState(file: readable, session: reader)
+        await history.reload()
+        let first = try #require(history.items.first { $0.version == 1 })
+        history.selection = first.id
+        let restored = await history.restore(first, expectedCurrentVersion: 2)
+        #expect(restored && history.currentVersion == 3 && history.notice != nil)
         let current = try await owner.fileCollaborators(fileID: file.id)
         let writer = try #require(current.first { $0.userID == readerIdentity.userID })
         try await owner.changeFileCollaborator(file: file, original: writer, permission: nil, expectedIdentity: identity)
+        await history.reload()
+        #expect(history.error == ServerError.forbidden.localizedDescription)
+        #expect(history.notice == nil)
+        #expect(history.items.isEmpty && history.selection == nil && history.currentVersion == nil)
         await state.load()
         #expect(state.items.isEmpty && state.error == ServerError.forbidden.localizedDescription && reader.account != nil)
         let after = try await reader.listFiles(parentID: 0, recycleBin: false)

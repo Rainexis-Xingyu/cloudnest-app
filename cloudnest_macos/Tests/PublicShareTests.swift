@@ -53,7 +53,8 @@ private final class PublicProtocol: URLProtocol, @unchecked Sendable {
         if host == "oversized.public.test" { respond(200, data: Data(repeating: 0x20, count: 65537)); return }
         let code = host == "misbound.public.test" ? "Other1234567" : "Abcdef123456"
         let size = host == "slow.public.test" ? Self.payload.count * 2 : Self.payload.count
-        let json = "{\"share_code\":\"\(code)\",\"expire_time\":null,\"requires_passcode\":true,\"max_downloads\":0,\"download_count\":0,\"file\":{\"id\":8,\"filename\":\"Received.txt\",\"is_folder\":0,\"size\":\(size)}}"
+        let count = host == "count.public.test" ? Self.gate.next(host) - 1 : 0
+        let json = "{\"share_code\":\"\(code)\",\"expire_time\":null,\"requires_passcode\":true,\"max_downloads\":0,\"download_count\":\(count),\"file\":{\"id\":8,\"filename\":\"Received.txt\",\"is_folder\":0,\"size\":\(size)}}"
         respond(200, data: Data(json.utf8))
     }
     func respond(_ status: Int, data: Data, headers: [String: String] = [:], finish: Bool = true) {
@@ -163,6 +164,22 @@ struct PublicShareTests {
         #expect(try FileManager.default.contentsOfDirectory(atPath: legacy.root.path) == ["Retained.txt"])
     }
 
+    @Test @MainActor func savedDownloadInvalidatesTheLastReadCountUntilExplicitRefresh() async throws {
+        let directory = try directory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let state = PublicShareState(client: PublicShareClient(api: api()))
+        let link = try target("count.public.test")
+        await state.load(target: link, passcode: "fixture-code")
+        let item = try #require(state.metadata)
+        #expect(state.displayedDownloadCount == 0)
+        await state.download(item, to: directory.appending(path: "Received.txt"))
+        #expect(state.receipt != nil && state.displayedDownloadCount == nil)
+        await state.load(target: link, passcode: "fixture-code")
+        #expect(state.displayedDownloadCount == 1)
+        state.clear()
+        #expect(state.displayedDownloadCount == nil)
+    }
+
     @Test @MainActor func cancellingAnActiveAnonymousBodyRemovesThePart() async throws {
         let directory = try directory()
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -182,6 +199,7 @@ struct PublicShareTests {
             try await Task.sleep(for: .milliseconds(5))
         }
         await job.value
+        #expect(state.displayedDownloadCount == nil)
         #expect(!state.busy && state.receipt == nil && state.error?.contains("取消") == true)
         #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).isEmpty)
         state.clear()

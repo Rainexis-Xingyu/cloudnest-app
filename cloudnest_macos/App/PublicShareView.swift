@@ -31,7 +31,12 @@ struct PublicShareView: View {
                         Text(metadata.target.origin.url.absoluteString).textSelection(.enabled).foregroundStyle(.secondary)
                         Text(metadata.isDirectory ? "文件夹，将下载 ZIP 压缩包" : metadata.size.formatted(.byteCount(style: .file)))
                         Text(metadata.expiresAt.map { "到期：\($0.formatted(date: .numeric, time: .shortened))" } ?? "不自动到期")
-                        Text("\(metadata.requiresPasscode ? "需要提取码" : "无需提取码") · 已下载 \(metadata.downloadCount) 次\(metadata.maxDownloads == 0 ? "，不限次数" : "，上限 \(metadata.maxDownloads) 次")")
+                        Text("\(metadata.requiresPasscode ? "需要提取码" : "无需提取码") · \(metadata.maxDownloads == 0 ? "不限次数" : "上限 \(metadata.maxDownloads) 次")")
+                        if let count = state.displayedDownloadCount {
+                            Text("读取时已下载 \(count) 次")
+                        } else if !state.downloading {
+                            Text("重新读取分享可查看最新下载次数。").foregroundStyle(.secondary)
+                        }
                         if let receipt = state.receipt {
                             Label("文件已验证并保存", systemImage: "checkmark.circle")
                             Text(receipt.url.path).textSelection(.enabled)

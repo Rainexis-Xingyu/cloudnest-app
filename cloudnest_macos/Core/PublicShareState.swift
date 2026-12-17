@@ -10,6 +10,9 @@ final class PublicShareState {
     private var confirmedPasscode = ""
     private var clearWhenIdle = false
     private(set) var metadata: PublicShareMetadata?
+    // Starting a response can consume quota even if the local save fails.
+    // Only a fresh metadata response can tell us the new server count.
+    private(set) var displayedDownloadCount: Int64?
     private(set) var busy = false
     private(set) var downloading = false
     private(set) var cancelling = false
@@ -26,6 +29,7 @@ final class PublicShareState {
         operation?.cancel()
         let id = UUID(); generation = id
         busy = true; error = nil; metadata = nil; receipt = nil; confirmedPasscode = ""
+        displayedDownloadCount = nil
         let task = Task {
             defer { if generation == id { busy = false; operation = nil; if clearWhenIdle { clear() } } }
             do {
@@ -33,6 +37,7 @@ final class PublicShareState {
                 try Task.checkCancellation()
                 guard generation == id else { return }
                 metadata = result; confirmedPasscode = passcode
+                displayedDownloadCount = result.downloadCount
             } catch is CancellationError { return }
             catch {
                 guard generation == id else { return }
@@ -47,6 +52,7 @@ final class PublicShareState {
         guard metadata == selected else { error = "分享资料已变化，请重新读取并选择保存位置。"; return }
         let id = UUID(); generation = id
         let passcode = confirmedPasscode
+        displayedDownloadCount = nil
         busy = true; downloading = true; cancelling = false; verifying = false; received = 0; total = 0; receipt = nil; error = nil
         let task = Task {
             defer { if generation == id { busy = false; operation = nil; downloading = false; cancelling = false; verifying = false; if clearWhenIdle { clear() } } }
@@ -83,6 +89,7 @@ final class PublicShareState {
     func clear() {
         guard !busy else { clearWhenIdle = true; cancel(); return }
         generation = UUID(); operation = nil; metadata = nil; confirmedPasscode = ""; receipt = nil; error = nil
+        displayedDownloadCount = nil
         clearWhenIdle = false; received = 0; total = 0; verifying = false
     }
 }
