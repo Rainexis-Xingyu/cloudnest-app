@@ -1,5 +1,7 @@
 # 持续问题登记
 
+2026-12-17 UTC，macOS 提示 P2。撤权刷新仍显示上次恢复成功，匿名文件保存后仍显示旧次数。已在[同一轮原生验收](G11-NATIVE-ACCEPTANCE.md#复测后修复)复现，修复与回归见 `593c525`。
+
 macOS 照片分页 P2（2026-12-16 UTC）在 Xcode 27 上出现缩略图 503 后缺图。已在真实图片预算占用下复现并增加按服务端提示的一次重试，保留原分页及资源上限。真实混合照片列表遇到持续繁忙后新增仅重试失败项的手动按钮，见[复测记录](THUMBNAIL-RETRY.md)。此前拖放后看不到上传错误的问题见[文件页修复](G11-NATIVE-ACCEPTANCE.md#文件页上传失败反馈与恢复)。
 
 AI-008 P2（图片预处理，[81540b0 的 CI 已通过](../delivery/data/imageprep-ci-20261214.json)）：论文截图真实组合夹具在 16 位 2048×1536 PNG 上触发 `extraction_limit`；未打开 GUI，不作成功验收。RGBA/NRGBA 的 8/16 位值采样减少逐像素接口分配，保持标准取整、透明语义、子图坐标及所有资源限制。新增标准色彩逐像素比较、全量单元 race/vet/build 和同输入实际模型索引通过；中间仅优化 8 位未改善的结果保留。首次并发缩略图两张不可用、刷新恢复的观察另保留，不以此修复宣称该瞬态根因已解决。见[处理记录](IMAGE-PREP-PIXELS.md)。完整 G11 连续演示不因此关闭，正式 Review 未读。
@@ -62,7 +64,7 @@ AI-008 P2（图片预处理，[81540b0 的 CI 已通过](../delivery/data/imagep
 | ENG-002 P2 | 已跟踪 dist/main/*.o/xcuserdata | `git ls-files`；检查工作树文件仍在 | G00 取消跟踪并 ignore；历史 patch 需独立核对后归档 | 当前产物已取消跟踪 |
 | ENG-003 P2 | file handler 2165 行、service 1193 行；已有契约与仓储可复用 | 逐功能调用链审查和单元边界 | G02–G06 随业务拆模块，不全盘重写 | 已拆上传初始化/分片/控制、版本上传/分页、列表/搜索、文件树/归档等职责，共用contract及独立包；当前handler1591/service1306/repository1458行仍较大，不能称全部消除大文件。按业务边界继续审阅，不以无行为收益的行数重写代替验收 |
 | ENG-004 P1 | 无原有 CI/运行监控/备份恢复演练 | 检查 workflows/部署脚本，执行隔离发布演练 | G00 CI；G10 发布/指标/健康检查/备份恢复 | 已有多平台CI/漏洞检查、实际归档发布、[存活/就绪](OPERATIONAL-HEALTH.md)、SQL/文件与独立凭据恢复演练；Xcode26表达式修复的双平台Release已通过；同head push的遥测同步失败已有独立关口修复与完整原生验证，新CI单独核对。访问/SQL日志已有独立脱敏验证；新增[管理员固定指标/只读监控告警](RUNTIME-METRICS.md)，实际故障与恢复专项通过，完整回归/发布及新CI独立核对。外部投递/日志轮转、多实例聚合和完整安装/公证继续 |
-| MAC-001 P1 | `cloudnest_macos/` 空目录 | 文件清单 | G07–G09 独立原生 SwiftUI/AppKit 应用与 Keychain；无 UIKit 依赖 | G07–G10已有独立原生App/Core、实际文件/AI/FRP/协作/分享/媒体/设置/审计、恢复与发布证据，见[G10验收](G10-ACCEPTANCE.md)；G11完整单轮演示未通过，私有入口不替代默认Keychain联合登录或全部显示/辅助功能验收 |
+| MAC-001 P1 | `cloudnest_macos/` 空目录 | 文件清单 | G07–G09 独立原生 SwiftUI/AppKit 应用与 Keychain；无 UIKit 依赖 | G07–G10已有独立原生App/Core、实际文件/AI/FRP/协作/分享/媒体/设置/审计、恢复与发布证据，见[G10验收](G10-ACCEPTANCE.md)；G11单轮十四步已执行，私有入口不替代默认Keychain联合登录或全部显示/辅助功能验收 |
 | ENV-001 P2 | iOS target 26.2，Xcode 无相应平台；模拟器仅 18.6 可用 | xcodebuild 返回 70，destination 不可用 | 保留失败证据；macOS 用可用 SDK 独立验证 | 环境阻塞；非代码编译结论 |
 
 ## 审查边界
