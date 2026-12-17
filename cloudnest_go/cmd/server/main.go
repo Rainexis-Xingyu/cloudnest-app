@@ -77,20 +77,23 @@ func main() {
 	if (maintenance.kind == "audit-frp-configs" || maintenance.kind == "encrypt-frp-configs") && cfg.FRPKeys == nil {
 		log.Fatal(frpconfig.ErrUnavailable)
 	}
-	if maintenance.kind == "bootstrap-admin" {
-		if err := store.ValidateBootstrapPassword(os.Getenv("CLOUDNEST_BOOTSTRAP_PASSWORD")); err != nil {
-			log.Fatal(err)
+	var adminPassword string
+	if maintenance.kind == "bootstrap-admin" || maintenance.kind == "reset-password" {
+		if maintenance.kind == "bootstrap-admin" && !maintenance.passwordStdin {
+			// Compatibility for existing secret injectors. Never read the reset
+			// credential from an environment variable.
+			adminPassword = os.Getenv("CLOUDNEST_BOOTSTRAP_PASSWORD")
+		} else {
+			info, err := os.Stdin.Stat()
+			if err != nil || info.Mode()&os.ModeCharDevice != 0 || (info.Mode().IsRegular() && info.Mode().Perm()&0077 != 0) {
+				log.Fatal("password requires a private pipe or owner-only file on stdin")
+			}
+			adminPassword, err = readResetPassword(os.Stdin)
+			if err != nil {
+				log.Fatal(err)
+			}
 		}
-	}
-
-	var resetPassword string
-	if maintenance.kind == "reset-password" {
-		info, err := os.Stdin.Stat()
-		if err != nil || info.Mode()&os.ModeCharDevice != 0 {
-			log.Fatal("reset-password requires a private pipe/file on stdin; terminal echo input is refused")
-		}
-		resetPassword, err = readResetPassword(os.Stdin)
-		if err != nil {
+		if err := store.ValidateBootstrapPassword(adminPassword); err != nil {
 			log.Fatal(err)
 		}
 	}
@@ -321,12 +324,12 @@ func main() {
 			defer cancel()
 			err = store.MigrateFileNames(ctx, db)
 		case "bootstrap-admin":
-			err = store.BootstrapAdminUser(db, os.Getenv("CLOUDNEST_BOOTSTRAP_PASSWORD"))
+			err = store.BootstrapAdminUser(db, adminPassword)
 		case "reset-password":
 			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 			defer cancel()
 			svc := service.NewAuthService(storageMysql.NewAuthRepo(db), nil, cfg)
-			err = svc.ResetPasswordForOperator(ctx, maintenance.userID, maintenance.username, resetPassword)
+			err = svc.ResetPasswordForOperator(ctx, maintenance.userID, maintenance.username, adminPassword)
 		}
 		if err != nil {
 			log.Fatalf("维护命令失败: %s", explainStartupError(err))
@@ -532,7 +535,7 @@ func printUsage() {
 	fmt.Println("  cloudnest plan-model-migrations 只读生成绑定目标/结构的版本 2 模型计划（先停写并备份）")
 	fmt.Println("  cloudnest apply-model-migrations 从私有 stdin 应用已审查的版本 2 计划，支持核对后恢复断点")
 	fmt.Println("  cloudnest migrate              apply-model-migrations 别名，必须从 stdin 提供版本 2 计划")
-	fmt.Println("  cloudnest bootstrap-admin      仅初始化空用户表，密码从 CLOUDNEST_BOOTSTRAP_PASSWORD 读取")
+	fmt.Println("  cloudnest bootstrap-admin --stdin  仅初始化空用户表，从私有标准输入读取密码。省略 --stdin 时沿用环境变量注入")
 	fmt.Println("")
 	fmt.Println("示例:")
 	fmt.Println("  ./cloudnest 8080 ./data")

@@ -145,13 +145,13 @@ func (c *Container) NewRouter() *gin.Engine {
 		ctx.Data(http.StatusNotFound, "text/plain", []byte("404 page not found"))
 	})
 	r.Use(middleware.ProtectBlobReads(c.Blobs))
-	// Forwarding headers are untrusted until an explicit ingress policy exists.
+	// Gin never trusts forwarding headers. Login throttling has its own explicit policy.
 	_ = r.SetTrustedProxies(nil)
 	r.GET("/healthz", liveness)
 	ready := &readiness{container: c}
 	r.GET("/readyz", ready.serve)
 
-	r.POST("/api/auth/login", middleware.LoginRateLimit(c.RDB), c.AuthHandler.Login)
+	r.POST("/api/auth/login", middleware.LoginRateLimit(c.RDB, c.Cfg.LoginProxyIPs...), c.AuthHandler.Login)
 	r.GET("/api/public/shares/:code", middleware.PublicShareRateLimit(c.RDB, false), c.FileHandler.PublicShareInfo)
 	r.GET("/api/public/shares/:code/download", middleware.PublicShareRateLimit(c.RDB, true), c.FileHandler.PublicShareDownload)
 

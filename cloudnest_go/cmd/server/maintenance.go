@@ -15,6 +15,7 @@ import (
 
 type maintenanceCommand struct {
 	kind          string
+	passwordStdin bool
 	userID        int64
 	username      string
 	limitBytes    int64
@@ -25,6 +26,9 @@ type maintenanceCommand struct {
 func parseMaintenanceArgs(args []string) (maintenanceCommand, bool, error) {
 	if len(args) == 0 {
 		return maintenanceCommand{}, false, nil
+	}
+	if len(args) == 2 && args[0] == "bootstrap-admin" && args[1] == "--stdin" {
+		return maintenanceCommand{kind: args[0], passwordStdin: true}, true, nil
 	}
 	switch args[0] {
 	case "apply-mysql-time", "rollback-mysql-time", "plan-model-migrations", "apply-model-migrations", "plan-model-schema", "audit-schema", "plan-mysql-time", "audit-mysql-time", "audit-frp-configs", "encrypt-frp-configs", "migrate", "bootstrap-admin", "audit-file-names", "migrate-file-names", "audit-storage-references", "migrate-storage-references", "gc-storage", "prune-read-leases", "audit-transfers", "reconcile-transfers":

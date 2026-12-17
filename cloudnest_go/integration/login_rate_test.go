@@ -7,15 +7,19 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/http/httputil"
+	"net/url"
 	"strconv"
 	"sync"
 	"testing"
 	"time"
 
 	"cloudenest_go/internal/app"
+	"cloudenest_go/internal/config"
 	"cloudenest_go/model"
 )
 
@@ -127,5 +131,62 @@ func TestLoginRateLimitWindowRecovery(t *testing.T) {
 	ttl, err = f.rdb.PTTL(ctx, key).Result()
 	if err != nil || ttl <= 30*time.Second || ttl > time.Minute {
 		t.Fatalf("new rate window not initialized: %v, %v", ttl, err)
+	}
+}
+
+// Two controlled ingress paths simulate distinct clients behind one actual TLS
+// peer. Both overwrite client-supplied forwarding fields before proxying.
+func TestLoginRateLimitTrustedIngress(t *testing.T) {
+	f := newFixture(t)
+	t.Setenv("CLOUDNEST_LOGIN_PROXY_IPS", "127.0.0.1")
+	cfg := f.cfg
+	cfg.LoginProxyIPs = config.Load().LoginProxyIPs
+	origin := httptest.NewTLSServer(app.NewContainer(cfg, f.db, f.rdb).NewRouter())
+	defer origin.Close()
+	target, err := url.Parse(origin.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	proxy := func(source string) *httptest.Server {
+		return httptest.NewTLSServer(&httputil.ReverseProxy{
+			Transport: origin.Client().Transport,
+			Rewrite:   func(r *httputil.ProxyRequest) { r.SetURL(target); r.Out.Header.Set("X-Forwarded-For", source) },
+		})
+	}
+	one, two := proxy("192.0.2.199"), proxy("2001:db8::199")
+	defer one.Close()
+	defer two.Close()
+	attempt := func(server *httptest.Server, spoof string) int {
+		t.Helper()
+		req, err := http.NewRequestWithContext(t.Context(), "POST", server.URL+"/api/auth/login", bytes.NewBufferString(`{"username":"missing-ingress-user","password":"wrong"}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("X-Forwarded-For", spoof)
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := server.Client().Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		if _, err := io.Copy(io.Discard, resp.Body); err != nil {
+			t.Fatal(err)
+		}
+		return resp.StatusCode
+	}
+	for i := range 31 {
+		expected := 401
+		if i == 30 {
+			expected = 429
+		}
+		if code := attempt(one, fmt.Sprintf("203.0.113.%d", i+1)); code != expected {
+			t.Fatalf("first client attempt %d got %d", i, code)
+		}
+	}
+	if got := attempt(two, "192.0.2.199"); got != 401 {
+		t.Fatalf("second client behind same TLS proxy got %d, want 401", got)
+	}
+	if got := attempt(origin, "192.0.2.199, 203.0.113.1"); got != 400 {
+		t.Fatalf("ambiguous chain accepted: %d", got)
 	}
 }
