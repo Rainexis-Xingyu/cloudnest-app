@@ -44,6 +44,9 @@ private final class ListingProtocol: URLProtocol, @unchecked Sendable {
             }
             if cursor != nil && host == "revoked.test" { status = 403 }
             if cursor != nil && host == "changed.test" { status = 409 }
+            if host == "destination.test" {
+                result = ["items": [], "pagination": ["mode": "keyset-v1", "has_more": false, "next_cursor": ""]]
+            }
             if host == "bad-parent.test" {
                 result = ["items": [["id": 1, "filename": "Other", "parent_id": 99, "user_id": 17, "is_folder": 1, "size": 0, "current_version": 0, "update_time": "", "file_type": "folder"]],
                           "pagination": ["mode": "keyset-v1", "has_more": false, "next_cursor": ""]]
@@ -171,4 +174,20 @@ private final class ListingVault: SessionVault {
     browser.cancelListing()
     await browser.reload()
     #expect(browser.items.map(\.id) == [127] && !browser.busy)
+}
+
+@Test @MainActor func personalDestinationNoticeTracksOwnerAndNavigation() async {
+    let session = await listingSession("destination.test")
+    let browser = FileBrowserState(session: session, recycleBin: false, directoriesOnly: true)
+    await browser.reload()
+    #expect(!browser.isSharedPersonalDestination)
+    for owner: Int64? in [17, 23, nil] {
+        let folder = FileItem(id: 55, filename: "Folder", parentID: 0, isFolder: 1, size: 0,
+                              currentVersion: 1, updateTime: "", fileType: "", userID: owner)
+        await browser.open(folder)
+        #expect(browser.parentID == 55)
+        #expect(browser.isSharedPersonalDestination == (owner != 17))
+        await browser.navigate(to: 0)
+        #expect(!browser.isSharedPersonalDestination)
+    }
 }

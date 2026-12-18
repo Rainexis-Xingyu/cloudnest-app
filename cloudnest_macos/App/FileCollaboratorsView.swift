@@ -51,7 +51,7 @@ struct FileCollaboratorsView: View {
                     }
                     if let error = state.error { Text(error).foregroundStyle(.secondary) }
                     if let error { Text(error).foregroundStyle(.secondary) }
-                    Text("仅文件所有者可管理授权。读写协作者可修改文件内容，但不能再授权其他账户。文件夹授权不会自动授予子项权限。")
+                    Text("仅文件所有者可管理授权。读写协作者可修改文件内容，但不能再授权其他账户。文件夹授权不向下继承。在他人文件夹中新建项目时，文件夹所有者会获得该项目的读写权限。")
                         .font(.callout).foregroundStyle(.secondary)
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }.frame(minHeight: 80, maxHeight: .infinity).layoutPriority(-1)
@@ -81,7 +81,7 @@ struct FileCollaboratorsView: View {
                 attemptedRemovals.remove(person.id)
             }
             self.error = error as? ServerError == .conflict
-                ? "授权已变化，请刷新核对后重新确认。"
+                ? "请刷新核对授权。若要撤销上级文件夹所有者的读写权限，请先将项目移出该文件夹。"
                 : "未取得撤销成功回执，请关闭并重新打开列表核对。\((error as? ServerError)?.localizedDescription ?? "连接未能完成。")"
         }
         await state.load()
@@ -148,7 +148,7 @@ private struct FileCollaboratorEditor: View {
             dismiss()
         } catch {
             if error as? ServerError == .conflict {
-                self.error = "协作者已存在或授权已变化，请关闭并刷新后核对。"
+                self.error = "请关闭并刷新核对授权。降低上级文件夹所有者的权限前，请先将项目移出该文件夹。"
             } else if let rejection = error as? ServerError, [.invalidOperation, .forbidden, .notFound, .rateLimited].contains(rejection) {
                 submitted = false; self.error = rejection.localizedDescription
             } else { self.error = "未取得保存成功回执，请关闭并刷新核对，避免重复请求。" }

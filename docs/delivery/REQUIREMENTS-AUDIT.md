@@ -2,7 +2,7 @@
 
 首次核对为 2026-12-15 UTC，2026-12-17 复核。原产品提交 `eac182212362f1e530bc33f84fe1725e469757e3`。本次增量和执行边界见末节。
 
-依据是用户粘贴的《CloudNest 毕业设计全项目整改与 macOS 原生应用开发》及后续会话要求。Downloads 中两份参考文件未找到，没有把其中未知内容当成用户新增指令。用户明确要求：当前 Goal 完成后才读取 G01/G02 指定正式 Review；优先整改 G02 P1，再做 G01 安全/迁移验证；不重复修改后续已解决的问题，不自行合并。这一顺序保持，两个指定 Review 尚未读取。 原始粘贴文本 SHA-256 为 `0aa0d0261fe02d42d3248dc180cc434a30fc1a406a2dcd3f01ee1e7b7c3e020e`。
+依据是用户粘贴的《CloudNest 毕业设计全项目整改与 macOS 原生应用开发》及后续会话要求。Downloads 中两份参考文件未找到，没有把其中未知内容当成用户新增指令。用户明确要求：当前 Goal 完成后才读取 G01/G02 指定正式 Review；优先整改 G02 P1，再做 G01 安全/迁移验证；不重复修改后续已解决的问题，不自行合并。这一顺序保持，两个指定 Review 在原 Goal 完成后已读取，见[逐项整改](../remediation/G02-G01-REVIEW.md)。 原始粘贴文本 SHA-256 为 `0aa0d0261fe02d42d3248dc180cc434a30fc1a406a2dcd3f01ee1e7b7c3e020e`。
 
 “已有证据”表示表中具名实现和实测存在，证据仍以原提交/环境/输入为范围，不是所有当前场景均已验证。“本轮通过”仅用于创建回执时间补丁实际重跑的项目。“待验收”不能计为通过。“按需/推荐”保留原请求的条件，不擅自扩成无条件功能或删去必需项。阶段审查本身尚未完成。
 
@@ -33,10 +33,10 @@
 | 版本 storage_id 来源授权 | 目标写权、调用者拥有的有效来源、真实大小/base_version；专用版本上传绑定目标 | 反例原先 200，修复后 403/原字节保持；本轮相关授权/并发再次通过 |
 | 独立设备身份、FRP token 存储保护 | enrollment/轮换/撤销、旧用户 JWT 执行接口拒绝、AES-GCM/版本密钥、Agent vault/匿名管道 | 已有真实 Agent/迁移/拒绝证据；生产历史密文/备份治理不是自动删除 |
 | Apple token 安全保存 | macOS 正式入口使用 KeychainSessionVault，真实 Keychain 与会话组件另验 | 已有组件和默认入口启动证据；私有 TLS/内存会话 GUI 不冒称生产默认 Keychain 联合登录 |
-| G01-1：自定义权限仍可 me/logout | middleware 在完整身份验证后仅允许精确 self-session 路由；`TestCustomPermissionsKeepSelfSessionAccess` | 代码及真实 API 红绿已存在；不重复开发，不读取延后 Review |
+| G01-1：自定义权限仍可 me/logout | middleware 在完整身份验证后仅允许精确 self-session 路由；`TestCustomPermissionsKeepSelfSessionAccess` | 代码及真实 API 红绿已存在；不重复开发，已复跑 |
 | G01-2：同秒登录随机独立 JTI | crypto/rand 32 字节、固定同刻 128 次单元、`TestLoginSessionsAreIndependent` | 代码/证据存在；旧会话撤销仍需认证代次或密钥轮换 |
 | G01-3：现有客户端 API 兼容 | [冻结 57 路由契约](../remediation/CLIENT-API-COMPATIBILITY.md)、实际注册/策略与 `TestClientReadAPIsAndAdminBoundaries` | 有静态及常用真实 API 证据；不把快照说成 57 项完整 GUI 业务验收 |
-| G01-4：集成测试与文档 | security/session recovery、真实维护 CLI/旧结构升级、G01/兼容/恢复报告 | 已有证据；指定正式 Review 的逐项整改报告必须在原 Goal 完成后另做 |
+| G01-4：集成测试与文档 | security/session recovery、真实维护 CLI/旧结构升级、G01/兼容/恢复报告 | 已有证据；已另附原 Goal 完成后的整改报告 |
 
 ## 文件与传输
 
@@ -133,7 +133,7 @@
 | 6 AI 报告 | [06](06-ai-report.md)：可重复评估、逐组指标、自然照片 7 个尾部误匹配、真实模型与协议区分 | 可审阅；未事后用可见集调参宣称泛化 |
 | 7 FRP 报告 | [07](07-frp-report.md)：管理/控制/代理/字节分层，公网原始端口冲突及手工路径差异 | 可审阅；未复用过期凭据称新公网通过 |
 | 8 传输报告 | [08](08-transfer-report.md)：当前 G10 GiB 四进程和历史服务端基线分开，RSS/吞吐范围明确 | 可审阅；G11 后续产品修复另验 |
-| 9 安全报告 | [09](09-security-report.md)：资产/反例/矩阵/扫描时间、正式 Review 延后 | 可审阅；非第三方渗透认证或所有模块零通告 |
+| 9 安全报告 | [09](09-security-report.md)：资产/反例/矩阵/扫描时间、附独立复审材料 | 可审阅；非第三方渗透认证或所有模块零通告 |
 | 10 macOS 说明 | [10](10-macos-guide.md)：真实功能/快捷键/安装/会话/故障边界 | 可审阅；论文主要功能截图另保存在用户桌面，非公开制品 |
 | 11 部署指南 | [11](11-deployment-guide.md)：配置覆盖顺序、受审迁移、备份/三类凭据恢复、原生/Agent 各自安装 | 可审阅；不意味着已部署生产 |
 | 12 答辩演示 | [12](12-defense-demo.md)：14 步操作与必须观察结果；同轮窗口和独立观测均有收据 | [单轮完成](data/native-continuous-20261217.json)，窗口和接口分别标明 |

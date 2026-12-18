@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "source_head": "d777860d7ce1d618dabab14e3465f4e526bcb274",
+  "source_head": "ea8ebfaf8fd4e7b9c621702aad21325b2c358fb1",
   "source_dirty": false,
   "scope": "new guarded private database, production model plan/apply plus file-name/storage-reference migrations; no AutoMigrate or production data",
   "model_version": "20261130_01_model_schema",
   "source_files_sha256": {
     "cloudnest_go/go.mod": "dbf384a802f895ef73adaafb034f730aedb6cb8cafb12049d294aaf65524b18a",
     "cloudnest_go/go.sum": "fcde12f1d28f1cbc934df80a32d67e5f84b04d03ab06003e1971982356ddfb43",
-    "cloudnest_go/internal/app/container.go": "a96a4fcf7ba777e3e3e007df87249e292b97c47ffaaba14d3bbc9e18ca72d163",
-    "cloudnest_go/internal/config/config.go": "419eea68f6583fead239b154be4d26224fb1c02a44c3125f685679c4458247f1",
+    "cloudnest_go/internal/app/container.go": "041ac0f7e3b8d96e558a09af1f9e75e97c929f1cfbe7915d6e468ffd1a5ec9b1",
+    "cloudnest_go/internal/config/config.go": "e757f39415e00a28f3c95fd1a420f7643684c0f79306db47c78980fff53d013d",
     "cloudnest_go/internal/middleware/auth.go": "5b28db28e423cf58a14911bb461e722ca672d004df8797ea191b8efb9184b039",
     "cloudnest_go/internal/store/agent_schema.go": "4ebebedafff68b96210fbb8f4dc2301103f5bac9d06d56d92fb6df259d67ae5f",
     "cloudnest_go/internal/store/ai_index_schema.go": "dc85d8ee3b9cf58a397703be86ec1dad01ba9294eecf641268706a2bb87e4bd5",
@@ -61,7 +61,7 @@
   },
   "source_selection": "Pinned module, router, configuration, auth policy, production store/model sources and compiled migration JSON; includes platform/tagged files, not a compiler dependency manifest.",
   "model_program_checksum": "3b6adcf93782f4495a87cb615b84049be06c994a7987d7c322f9d0c67f0fa87a",
-  "raw_export_sha256": "bf7ce26048cd1bd3171939375c6f9e04f1488ec4e8e8445cb164a21e8d867c05",
+  "raw_export_sha256": "d879c74f0393fce65add7549d2dc9690ebf298c2d0d1558121096e6336a5009f",
   "schema_fingerprint": "1020467acf24b40c9904ce20145ce65492aa50ce26e5fd4d65c9f7fdf3bf9a88",
   "counts": {
     "checks": 1,

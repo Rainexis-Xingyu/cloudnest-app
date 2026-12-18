@@ -122,3 +122,18 @@ func TestSearchThresholdsStrictAndExplicit(t *testing.T) {
 		t.Fatal("literal config defaults differ", a, b)
 	}
 }
+
+func TestExactLoginProxyIPs(t *testing.T) {
+	valid := Config{JWTSecret: "a-test-only-signing-key-for-configuration", MySQLDSN: "fixture", JWTExpireHours: 1}
+	for _, raw := range []string{"*", "192.0.2.1/32", "0.0.0.0", "::", "fe80::1%en0", "host", "192.0.2.2,", "192.0.2.2,invalid", "ff02::1"} {
+		t.Setenv("CLOUDNEST_LOGIN_PROXY_IPS", raw)
+		valid.LoginProxyIPs = Load().LoginProxyIPs
+		if valid.Validate() == nil {
+			t.Fatalf("accepted proxy %q", raw)
+		}
+	}
+	valid.LoginProxyIPs = loginProxyIPs("::ffff:192.0.2.2, 2001:db8::1")
+	if valid.Validate() != nil || len(valid.LoginProxyIPs) != 2 || valid.LoginProxyIPs[0].String() != "192.0.2.2" {
+		t.Fatal("proxy parsing")
+	}
+}

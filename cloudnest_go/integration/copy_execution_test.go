@@ -161,6 +161,12 @@ func TestCopyLockedSnapshotSerializesWithNewPrivateChild(t *testing.T) {
 	if err := f.db.First(&later, "parent_id=? AND filename=?", source.ID, "LaterPrivate").Error; err != nil || later.UserID != f.bobID {
 		t.Fatal("serialized writer result missing", err)
 	}
+	// Publication now grants the destination owner access. Recreate the
+	// historical missing-grant case to keep the negative copy assertion.
+	removed := f.db.Where("file_id=? AND user_id=? AND permission='write'", later.ID, f.aliceID).Delete(&model.FilePermission{})
+	if removed.Error != nil || removed.RowsAffected != 1 {
+		t.Fatal("missing destination grant", removed.Error)
+	}
 	f.json(t, "POST", "/api/files/copy", f.alice, map[string]any{"file_ids": []int64{source.ID}, "target_parent_id": target.ID}, 403)
 	var count int64
 	if err := f.db.Model(&model.File{}).Where("parent_id=?", target.ID).Count(&count).Error; err != nil || count != 1 {

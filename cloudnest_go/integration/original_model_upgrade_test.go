@@ -6,16 +6,19 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"cloudenest_go/internal/app"
 	"cloudenest_go/internal/store"
 
+	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -83,6 +86,12 @@ func TestOriginalModelInitializerUpgrade(t *testing.T) {
 	if err := db.Table("user").Count(&count).Error; err != nil || count != 0 {
 		t.Fatal("original default administrator was executed", err)
 	}
+	emptyBackup := filepath.Join(work, "empty.sql")
+	legacyUpgradeDump(t, cfg, emptyBackup)
+	empty, err := os.ReadFile(emptyBackup)
+	if err != nil {
+		t.Fatal(err)
+	}
 	const password = "original-upgrade-fixture-password-2026"
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.MinCost)
 	if err != nil {
@@ -143,6 +152,43 @@ func TestOriginalModelInitializerUpgrade(t *testing.T) {
 		}
 		return stdout.Bytes()
 	}
+	// Run against an actual offline dump of the old initializer, including
+	// a failed first attempt. Never attempt to reverse MySQL DDL by rollback.
+	backup := filepath.Join(work, "before.sql")
+	schema := legacyUpgradeSchemaSnapshot(t, db)
+	legacyUpgradeDump(t, cfg, backup)
+	dump, err := os.ReadFile(backup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	digest := sha256.Sum256(dump)
+	restore := func() {
+		t.Helper()
+		if err := legacyUpgradeRestore(t, cfg, backup, digest); err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(schema, legacyUpgradeSchemaSnapshot(t, db)) {
+			t.Fatal("restored original schema differs")
+		}
+		if err := db.Raw("SELECT COUNT(*) FROM file").Scan(&count).Error; err != nil || count != 1 {
+			t.Fatal("incorrect restored file count", err)
+		}
+	}
+	restore()
+	// The old schema permits this duplicate. On the restored copy, require
+	// a read-only finding and refusal, with both records still present.
+	if err := db.Exec("INSERT INTO file(id,user_id,filename,storage_id,size,current_version) VALUES(1002,1001,'original-retained.txt',1001,?,1)", len(payload)).Error; err != nil {
+		t.Fatal(err)
+	}
+	invoke("apply-model-migrations", invoke("plan-model-migrations", nil))
+	if err := store.MigrateFileNames(t.Context(), db); !errors.Is(err, store.ErrFileNameAuditFindings) {
+		t.Fatal("duplicate not detected", err)
+	}
+	if err := db.Raw("SELECT COUNT(*) FROM file WHERE filename='original-retained.txt'").Scan(&count).Error; err != nil || count != 2 {
+		t.Fatal("conflicting records modified", err)
+	}
+	restore()
+	t.Logf("original backup bytes=%d sha256=%x; conflict blocked, both rows retained, restored for clean migration", len(dump), digest)
 	plan := invoke("plan-model-migrations", nil)
 	if bytes.Contains(plan, hash) || bytes.Contains(plan, payload) {
 		t.Fatal("plan disclosed private business data")
@@ -220,5 +266,73 @@ func TestOriginalModelInitializerUpgrade(t *testing.T) {
 	if bytesOnDisk, err := os.ReadFile(storedPath); err != nil || !bytes.Equal(bytesOnDisk, payload) {
 		t.Fatal("legacy disk bytes changed", err)
 	}
+	// A real Redis entry survives a deploy. Key rotation must invalidate the
+	// old signature even if the key was not evicted from the session store.
+	legacy, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{"user_id": 1001, "username": "original-1001", "sub": "1001", "exp": time.Now().Add(time.Hour).Unix()}).SignedString([]byte(cfg.JWTSecret))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := rdb.Set(t.Context(), "auth:token:"+legacy, 1001, time.Hour).Err(); err != nil {
+		t.Fatal(err)
+	}
+	f.json(t, "GET", "/api/auth/me", legacy, nil, 200)
+	cfg.JWTSecret = "fixture-rotated-secret-not-an-actual-deployment-key"
+	f.router = fixtureRouter(app.NewContainer(cfg, db, rdb).NewRouter())
+	for _, token := range []string{owner, legacy, member} {
+		f.json(t, "GET", "/api/auth/me", token, nil, 401)
+	}
+	a, b, other := login(1001), login(1001), login(1002)
+	if a == b {
+		t.Fatal("same login session")
+	}
+	f.json(t, "POST", "/api/auth/logout-all", a, nil, 200)
+	for _, token := range []string{a, b} {
+		f.json(t, "GET", "/api/auth/me", token, nil, 401)
+	}
+	f.json(t, "GET", "/api/auth/me", other, nil, 200)
+	if err := db.Exec("UPDATE user SET status=0 WHERE id=1002").Error; err != nil {
+		t.Fatal(err)
+	}
+	f.json(t, "GET", "/api/auth/me", other, nil, 401)
+	f.json(t, "POST", "/api/auth/login", "", map[string]string{"username": "original-1002", "password": password}, 403)
+	restore()
+	if err := store.CheckFileSchema(db); err == nil {
+		t.Fatal("old schema accepted after recovery")
+	}
+	if err := db.Raw("SELECT COUNT(*) FROM user WHERE id IN(1001,1002) AND status=1 AND password=?", string(hash)).Scan(&count).Error; err != nil || count != 2 {
+		t.Fatal("old accounts not recovered", err)
+	}
+	if err := db.Raw("SELECT COUNT(*) FROM file_version WHERE file_id=1001 AND version=1 AND storage_id=1001").Scan(&count).Error; err != nil || count != 1 {
+		t.Fatal("version not recovered", err)
+	}
+	t.Log("legacy session rotation, concurrent logins, logout-all, disabled account and original SQL restore passed")
+	// Restore the originally empty copy separately for the one-time admin
+	// bootstrap test. Do not clear user tables or supply passwords on argv.
+	if err := legacyUpgradeRestore(t, cfg, emptyBackup, sha256.Sum256(empty)); err != nil {
+		t.Fatal(err)
+	}
+	invoke("apply-model-migrations", invoke("plan-model-migrations", nil))
+	const injected = "bootstrap-stdin-disposable-fixture"
+	const stale = "stale-fixture-environment-secret"
+	bootstrap := func(input string, success bool) {
+		t.Helper()
+		cmd := exec.CommandContext(t.Context(), current, "bootstrap-admin", "--stdin")
+		cmd.Dir = work
+		cmd.Env = []string{"MYSQL_DSN=" + cfg.MySQLDSN, "JWT_SECRET=" + cfg.JWTSecret, "CLOUDNEST_BOOTSTRAP_PASSWORD=" + stale}
+		cmd.Stdin = bytes.NewBufferString(input)
+		out, err := cmd.CombinedOutput()
+		if (err == nil) != success || bytes.Contains(out, []byte(injected)) || bytes.Contains(out, []byte(stale)) {
+			t.Fatal("private bootstrap status or disclosure", err)
+		}
+	}
+	bootstrap("", false)
+	bootstrap(injected+"\n", true)
+	bootstrap(injected+"\n", false)
+	var saved string
+	if err := db.Raw("SELECT password FROM user WHERE username='admin'").Scan(&saved).Error; err != nil || bcrypt.CompareHashAndPassword([]byte(saved), []byte(injected)) != nil {
+		t.Fatal("private bootstrap credential mismatch")
+	}
+	restore()
+	t.Log("private bootstrap passed; empty input never fell back to environment, replay refused, original accounts restored")
 	t.Logf("actual original initializer %s archive=%s binary=%s; new_binary=%s; production plan/apply, retained login/roles/permissions/current+version bytes/private legacy workspace and new upload passed", manifest.Commit, manifest.ArchiveSHA, manifest.BinarySHA, binaryHash(current))
 }

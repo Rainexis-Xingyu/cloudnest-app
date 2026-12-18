@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"slices"
 	"strconv"
 	"time"
 
@@ -31,11 +32,32 @@ end
 return {1, redis.call('PTTL', KEYS[1])}
 `)
 
-// LoginRateLimit uses only the actual TCP peer, never an untrusted forwarding
-// header. A reverse proxy's clients consequently share a budget; deployments
-// requiring per-client limits must enforce those at their trusted ingress.
-func LoginRateLimit(rdb *redis.Client) gin.HandlerFunc {
-	return peerLimit(rdb, "auth:login-rate", loginAttemptLimit, "login")
+// Only an explicitly listed direct HTTP ingress may replace the login peer.
+// It must overwrite X-Forwarded-For with a single address. Other routes
+// continue to use the socket peer, including public and device credentials.
+func LoginRateLimit(rdb *redis.Client, proxies ...netip.Addr) gin.HandlerFunc {
+	return peerLimit(rdb, "auth:login-rate", loginAttemptLimit, "login", proxies...)
+}
+
+func loginSource(req *http.Request, proxies []netip.Addr) (string, bool) {
+	peer, err := netip.ParseAddrPort(req.RemoteAddr)
+	if err != nil || !slices.Contains(proxies, peer.Addr().Unmap()) {
+		return req.RemoteAddr, true
+	}
+	values := req.Header.Values("X-Forwarded-For")
+	if len(values) != 1 {
+		return "", false
+	}
+	client, err := netip.ParseAddr(values[0])
+	if err != nil || client.Zone() != "" {
+		return "", false
+	}
+	client = client.Unmap()
+	if !client.IsGlobalUnicast() && !client.IsLoopback() {
+		return "", false
+	}
+	// Port is discarded by peerKey; never rewrite the request or Gin's trust settings.
+	return netip.AddrPortFrom(client, 0).String(), true
 }
 
 func PublicShareRateLimit(rdb *redis.Client, download bool) gin.HandlerFunc {
@@ -53,9 +75,18 @@ func AgentCredentialRateLimit(rdb *redis.Client) gin.HandlerFunc {
 	return peerLimit(rdb, "agent:credential-rate", 240, "device authentication")
 }
 
-func peerLimit(rdb *redis.Client, namespace string, limit int, operation string) gin.HandlerFunc {
+func peerLimit(rdb *redis.Client, namespace string, limit int, operation string, proxies ...netip.Addr) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		key, ok := peerKey(c.Request.RemoteAddr, namespace)
+		remote := c.Request.RemoteAddr
+		if len(proxies) > 0 {
+			source, ok := loginSource(c.Request, proxies)
+			if !ok {
+				c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "invalid login proxy source"})
+				return
+			}
+			remote = source
+		}
+		key, ok := peerKey(remote, namespace)
 		if !ok || rdb == nil {
 			c.AbortWithStatusJSON(http.StatusServiceUnavailable, gin.H{"error": operation + " protection unavailable"})
 			return

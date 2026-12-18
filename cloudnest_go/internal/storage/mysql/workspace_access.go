@@ -56,15 +56,49 @@ func requireWorkspaceRole(tx *gorm.DB, uid int64, ws model.Workspace, write bool
 	return err
 }
 
-func destinationWorkspace(tx *gorm.DB, parentID int64) (model.Workspace, error) {
+// The parent row is locked for the duration of publication. Managed roots
+// use membership only. Personal folders use explicit object grants.
+type fileDestination struct {
+	model.Workspace
+	folderOwner int64
+}
+
+func lockedDestination(tx *gorm.DB, parentID int64) (fileDestination, error) {
 	if parentID == 0 {
-		return model.Workspace{}, nil
+		return fileDestination{}, nil
 	}
 	var parent model.File
 	if err := tx.Clauses(clause.Locking{Strength: "SHARE"}).First(&parent, parentID).Error; err != nil {
-		return model.Workspace{}, err
+		return fileDestination{}, err
 	}
-	return fileWorkspace(tx, parent)
+	ws, err := fileWorkspace(tx, parent)
+	return fileDestination{Workspace: ws, folderOwner: parent.UserID}, err
+}
+
+// Only new objects get grants. Never transfer ownership or silently publish
+// the history of an existing file by moving or restoring it.
+func (dest fileDestination) publish(tx *gorm.DB, entry *model.File) error {
+	if dest.ID != 0 {
+		entry.WorkspaceID = &dest.ID
+	}
+	if err := tx.Create(entry).Error; err != nil {
+		return err
+	}
+	if dest.ID != 0 || dest.folderOwner == 0 || dest.folderOwner == entry.UserID {
+		return nil
+	}
+	grant := model.FilePermission{FileID: entry.ID, UserID: dest.folderOwner, Permission: "write"}
+	if err := tx.Create(&grant).Error; err != nil {
+		return err
+	}
+	return writeFileAudit(tx, entry.UserID, &entry.ID, "file_permission_upsert", fmt.Sprintf("target_user=%d permission=write shared_destination", dest.folderOwner), "")
+}
+
+func (dest fileDestination) requireExistingAccess(tx *gorm.DB, entry model.File) error {
+	if dest.ID != 0 || dest.folderOwner == 0 || dest.folderOwner == entry.UserID {
+		return nil
+	}
+	return requireFilePermission(tx, dest.folderOwner, entry, true)
 }
 
 func requireMutableWorkspaceEntry(tx *gorm.DB, uid int64, file model.File) error {

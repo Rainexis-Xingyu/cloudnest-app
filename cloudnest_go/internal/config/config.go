@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"math"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -23,6 +24,7 @@ Config结构体定义了应用程序的配置项，包括AppPort、MySQLDSN、Re
 Load函数从环境变量加载配置项，并提供默认值。JWTTTL方法计算JWT的过期时间，getEnv和getEnvInt函数用于获取环境变量的值并提供默认值。
 */
 type Config struct {
+	LoginProxyIPs          []netip.Addr
 	FRPKeyFile             string
 	FRPKeys                *frpconfig.Keyring
 	TLSCertFile            string
@@ -65,8 +67,9 @@ func Load() Config {
 		}
 	}
 	return Config{
-		FRPKeyFile:  os.Getenv("CLOUDNEST_FRP_KEY_FILE"),
-		TLSCertFile: strings.TrimSpace(os.Getenv("CLOUDNEST_TLS_CERT_FILE")), TLSKeyFile: strings.TrimSpace(os.Getenv("CLOUDNEST_TLS_KEY_FILE")),
+		LoginProxyIPs: loginProxyIPs(os.Getenv("CLOUDNEST_LOGIN_PROXY_IPS")),
+		FRPKeyFile:    os.Getenv("CLOUDNEST_FRP_KEY_FILE"),
+		TLSCertFile:   strings.TrimSpace(os.Getenv("CLOUDNEST_TLS_CERT_FILE")), TLSKeyFile: strings.TrimSpace(os.Getenv("CLOUDNEST_TLS_KEY_FILE")),
 		TransferMaintenanceDSN: os.Getenv("TRANSFER_MAINTENANCE_DSN"),
 		BindAddr:               getEnv("APP_BIND_ADDR", ""), TransferTempBytes: transferSeedLimit(),
 		AppPort:            getEnv("APP_PORT", "8080"),
@@ -92,9 +95,28 @@ func Load() Config {
 	}
 }
 
+// Accept individual peers only. Keep invalid entries so startup validation
+// rejects the whole list instead of silently applying a partial trust policy.
+func loginProxyIPs(raw string) []netip.Addr {
+	if raw == "" {
+		return nil
+	}
+	var result []netip.Addr
+	for _, value := range strings.Split(raw, ",") {
+		ip, _ := netip.ParseAddr(strings.TrimSpace(value))
+		result = append(result, ip.Unmap())
+	}
+	return result
+}
+
 // Validate fails before opening databases or creating application data. Never
 // include configuration values in errors: DSNs and signing keys are secrets.
 func (c Config) Validate() error {
+	for _, ip := range c.LoginProxyIPs {
+		if ip.Zone() != "" || (!ip.IsGlobalUnicast() && !ip.IsLoopback()) {
+			return fmt.Errorf("CLOUDNEST_LOGIN_PROXY_IPS must contain only individual unicast proxy IP addresses")
+		}
+	}
 	if c.ImageHEIFHelper != "" && !filepath.IsAbs(c.ImageHEIFHelper) {
 		return fmt.Errorf("IMAGE_HEIF_HELPER must be an absolute path")
 	}
