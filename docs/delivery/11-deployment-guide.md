@@ -27,6 +27,7 @@ python3 cloudnest_go/scripts/release.py graduation-demo \
 |---|---|
 | MYSQL_DSN | 明确目标，parseTime及统一时间约定；新安装loc=UTC。已有DATETIME不能直接改loc猜迁移 |
 | JWT_SECRET / JWT_EXPIRE_HOURS | 独立随机≥32字节、拒绝占位；缺省168小时，非法/超限启动拒绝 |
+| CLOUDNEST_LOGIN_PROXY_IPS | 默认留空。仅列专用 HTTP 入口的精确 IP，逗号分隔。登录时入口必须覆盖 X-Forwarded-For 为单个客户端地址 |
 | REDIS_ADDR/PASSWORD/DB | 会话与限流所需Redis，网络和凭据由部署方限制，不对公网开放无保护服务 |
 | APP_BIND_ADDR / APP_PORT | 默认空地址绑定所有接口；按入口设计显式选监听地址和端口 |
 | DATA_DIR | 独立受保护物理根；保留卷/控制元数据，不能单独删控制文件重置容量 |
@@ -65,7 +66,7 @@ set -C
 
 版本2计划绑定实际目标、结构和程序定义，执行前重查；输入review_sql不是任意SQL执行能力。MySQL DDL分步落地，SIGKILL后重新规划续行已知状态；没有通用自动down。版本1只读计划不能用于apply，裸migrate也不能再代替受审输入。正式初始化实测40表/310列/3物理外键，普通启动拒绝未知/缺失结构，不执行AutoMigrate。详见[模型迁移](../remediation/MODEL-MIGRATIONS.md)。
 
-仅新空用户表运行bootstrap-admin。Bash可用不回显的read读取临时CLOUDNEST_BOOTSTRAP_PASSWORD，export后执行该命令，随即unset；要求14–72字节。不要把密码写在命令行或.env，不清空用户表重新引导。已有明文/默认账号使用[精确用户恢复CLI](../remediation/ACCOUNT-RECOVERY.md)，密码走受保护stdin，保留角色/禁用状态及文件并撤销旧会话。
+仅新空用户表使用 `./cloudnest bootstrap-admin --stdin`。优先从秘密管理器专用管道提供 14–72 字节随机密码，或通过仅所有者可读的文件重定向输入。禁止开启 shell 跟踪。显式 --stdin 不回退到环境变量。旧版不带参数的命令仍读取 CLOUDNEST_BOOTSTRAP_PASSWORD。不要把密码写在命令行或.env，不清空用户表重新引导。已有明文/默认账号使用[精确用户恢复CLI](../remediation/ACCOUNT-RECOVERY.md)，密码走受保护stdin，保留角色/禁用状态及文件并撤销旧会话。
 
 升级已有库还须先保留停写一致的SQL、物理文件、配置/历史密钥及旧二进制，在独立副本按同路径演练。旧无根空间保持NULL，不自动接管个人文件；旧未验证版本/对象继续保留。旧协议实例不应连接升级后的新库并绕过认证代次、分享限制、上传epoch或设备凭据。不要无验证地回滚旧二进制读新协议数据。
 
@@ -75,7 +76,7 @@ set -C
 
 `GET /healthz`是存活，`GET /readyz`有界核对SQL/Redis；依赖故障就绪503，不能因HTTP端口存在即判断可用。管理员 `/api/admin/metrics`给固定规模HTTP、Go运行时及SQL/Redis池状态，不能向匿名公开。API请求/SQL诊断只保留规定字段，不输出任意SQL参数/提供方错误；外部收集、保留期限与访问权限由部署方配置。
 
-发布包的 `tools/monitor-cloudnest.py`按HTTPS只读采样，指定自建CA用--ca-file，管理员会话只从受保护--metrics-token-file读取；支持连续告警/恢复，有限轮次退出，不重启服务或向外发消息。现有验证见[运行指标](../remediation/RUNTIME-METRICS.md)。实际代理入口须配合流式响应、超时与访问边界；当前服务不信任任意转发头，登录/公开限流以实际TCP对端为准，共享NAT/反向代理会共享预算。
+发布包的 `tools/monitor-cloudnest.py`按HTTPS只读采样，指定自建CA用--ca-file，管理员会话只从受保护--metrics-token-file读取；支持连续告警/恢复，有限轮次退出，不重启服务或向外发消息。现有验证见[运行指标](../remediation/RUNTIME-METRICS.md)。实际代理入口须配合流式响应、超时与访问边界；默认按真实 TCP 对端限流，NAT、FRP 透传和普通代理共享预算。只有隔离的单跳 HTTP 代理能设置 [CLOUDNEST_LOGIN_PROXY_IPS](../remediation/G02-G01-REVIEW.md#可信入口配置)，不允许信任任意转发头。
 
 原生App输入相同HTTPS源，Keychain恢复后由服务器复查账户。Agent另按[FRP运行指南](../remediation/FRP-AGENT.md)准备官方frpc、独立身份/密钥及最小本地端口授权；CloudNest TLS与frps TLS分别验证。Linux用户systemd/macOS用户launchd只管理本设备Agent，不因安装App自动启用；不操作已有正式frpc/frps。
 

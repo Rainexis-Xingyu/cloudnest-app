@@ -6,7 +6,7 @@
 
 ## 传输、身份与共同错误
 
-原生/Agent连接使用HTTPS；AgentTransport和带提取码的分享实际强制TLS，否则426。普通后端也可按配置监听HTTP，部署方须正确配置TLS/入口，不能以客户端拒绝HTTP宣称每个Handler都强制HTTPS。应用不信任任意X-Forwarded-For，登录/公开限流使用实际TCP对端。
+原生/Agent连接使用HTTPS；AgentTransport和带提取码的分享实际强制TLS，否则426。普通后端也可按配置监听HTTP，部署方须正确配置TLS/入口，不能以客户端拒绝HTTP宣称每个Handler都强制HTTPS。默认登录及公开限流使用实际 TCP 对端。仅登录限流可配置[可信直连代理](../remediation/G02-G01-REVIEW.md#可信入口配置)，要求网关覆盖 X-Forwarded-For 为单个有效地址。
 
 用户接口H：`Authorization: Bearer <用户JWT>`；Agent接口H：`Authorization: Bearer <设备credential>`，两者不是可互换Token。JWT每次核对Redis会话归属、SQL认证代次/状态/当前角色与路径策略；具体目标仍另查资源ACL。只有公开健康、登录、匿名分享和独立Agent注册/认证路径不走用户JWT组。管理员接口还需RequireAdmin，AI设置写入也单独要求管理员。
 
@@ -30,7 +30,7 @@ JSON请求使用Content-Type: application/json。各Handler预算不同，不能
 
 | 方法/路径 | 输入 | 成功响应及规则 |
 |---|---|---|
-| POST /api/auth/login | B：username/password必填，正文≤16KiB | 200：token、token_type=Bearer、expires_at、user{id,username,email,is_admin}、server_hosts{request_host,lan_ips}；错密码401、禁用/需恢复403，IP限流429/依赖故障拒绝 |
+| POST /api/auth/login | B：username/password必填，正文≤16KiB | 200：token、token_type=Bearer、expires_at、user{id,username,email,is_admin}、server_hosts{request_host,lan_ips}；可信代理来源缺失或多值400、错密码401、禁用/需恢复403，IP限流429/依赖故障拒绝 |
 | GET /api/auth/me | 用户Bearer | 200：user{id,username,email,status,create_time,update_time,is_admin}；自定义业务权限仍保留此自服务路径 |
 | POST /api/auth/logout | 用户Bearer | 200：message=logged out；Redis撤销失败503，不能先宣称已撤销 |
 | POST /api/auth/logout-all | 用户Bearer，无目标user_id | 200：message；仅当前账户认证代次递增，全部旧会话失效；事务失败503 |
@@ -45,6 +45,8 @@ JSON请求使用Content-Type: application/json。各Handler预算不同，不能
 
 ## 普通文件、目录与列表
 
+[个人共享目录规则](../remediation/G02-G01-REVIEW.md)适用于新建、普通上传完成和复制。创建者持有并计费，目标目录所有者在同一事务中获得新对象的显式 write，复制树包含所有新节点。父目录的其他授权不下传，历史对象不会自动扩权。托管空间沿用角色。移动及恢复既有项目时目标目录所有者必须已持有该项或拥有 write，否则 403。
+
 File形状：id/user_id/parent_id为整数，filename/file_type为字符串，is_folder/is_deleted为0/1，size为字节整数，storage_id/workspace_id可为null，current_version为整数，create_time/update_time为时间字符串。storage_id出现在响应也不授予直接读取该对象的能力。时间/拍摄日历区别见[数据库设计](03-database.md)。
 
 目录、空间、版本追加及恢复的创建回执会在原事务内读回数据库生成的时间，与保存行及后续读取一致；相关零时间缺陷的复现和修复范围见[实录](../remediation/CREATION-RECEIPT-TIMES.md)。这不改变历史数据或相机拍摄时间。
@@ -57,7 +59,7 @@ File形状：id/user_id/parent_id为整数，filename/file_type为字符串，is
 | PUT /api/files/:id/rename | B：name必填 | 200：item File；重名不覆盖，目录/空间根另有规则 |
 | DELETE /api/files/:id | 无正文 | 200：message=deleted；移入回收站，不等于物理GC |
 | POST /api/files/move | B：非空file_ids[]、target_parent_id≥0 | 200：updated_ids[]；锁内重读整树、目标/后代授权，冲突不发布部分移动 |
-| POST /api/files/copy | B：同上 | 200：new_ids[]；新逻辑ID/计量，物理可去重；不赋予额外读权 |
+| POST /api/files/copy | B：同上 | 200：new_ids[]；新逻辑 ID 和计量，物理可去重，按个人共享目录规则授权副本，原件权限不变 |
 | POST /api/files/batch-delete | B：非空file_ids[] | 200：deleted_ids[]与failed；须检查逐项失败，200不代表每项删除成功 |
 | POST /api/files/:id/restore | 无正文 | 200：item File；恢复回收项，仍核对当前目标/名称/空间资格，不能猜测成功名称 |
 | DELETE /api/files/:id/permanent | 无正文 | 200：message=permanently deleted；删除相应逻辑元数据，未知对象/租约另行保留 |
@@ -120,8 +122,8 @@ File形状：id/user_id/parent_id为整数，filename/file_type为字符串，is
 | PUT /api/workspaces/:id/members/:user_id | B：role必填、可选expected_role | 200：message；旧角色变化409，目标不存在404，无权403 |
 | DELETE /api/workspaces/:id/members/:user_id | B可选expected_role，兼容空正文 | 200：message；当前角色条件不符409，不移除空间所有者 |
 | GET /api/files/:id/collaborators | 当前文件可读者 | 200：items[{user_id,username,permission}] |
-| POST /api/files/:id/collaborators | 文件所有者；B：user_id或username、permission=read/write、create_only及expected_permission可选 | 200：message；不能授权自己，旧条件变化409，非法400，无权403 |
-| DELETE /api/files/:id/collaborators/:user_id | 文件所有者；B可选expected_permission，兼容空正文 | 200：message；撤销匹配历史重复授权，条件不符409 |
+| POST /api/files/:id/collaborators | 文件所有者；B：user_id或username、permission=read/write、create_only及expected_permission可选 | 200：message；不能授权自己，旧条件变化或须先移出目录 409，后者附 code=move_before_revoke，非法400，无权403 |
+| DELETE /api/files/:id/collaborators/:user_id | 文件所有者；B可选expected_permission，兼容空正文 | 200：message；撤销匹配历史重复授权，条件不符 409。撤销直接上级所有者的 write 须先移出目录，409 附 code=move_before_revoke |
 | POST /api/files/:id/versions | B：storage_id、base_version必填，comment、size、file_type可选 | 200：item FileVersion；仅接受调用者有资格的自有有效来源，实际大小核对，旧base409/非法来源403 |
 | GET /api/files/:id/versions | 旧模式无Q；分页Q见下文 | 200：file_id/current_version/items[VersionRow]，分页另有page |
 | POST /api/files/:id/versions/:version/restore | B：base_version正整数 | 200：item FileVersion；以指定已核验内容追加新版本，不倒改历史，源/权限/基线冲突拒绝 |
