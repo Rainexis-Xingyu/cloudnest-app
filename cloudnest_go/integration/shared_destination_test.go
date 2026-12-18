@@ -5,6 +5,7 @@ package integration
 import (
 	"errors"
 	"fmt"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -199,6 +200,48 @@ func TestSharedDestinationConcurrentMovesAndRecycle(t *testing.T) {
 		}
 		if q := quotaOverview(t, f, f.bob); q.UsedBytes != 4 || q.ReservedBytes != 0 || q.RecycleBytes != 0 {
 			t.Fatal("ledger drift", q)
+		}
+	}
+}
+
+func TestSharedDestinationTreeCopyPublishesOnlyNewObjects(t *testing.T) {
+	f := newFixture(t)
+	dest := fixtureFolder(t, f, f.alice, "incoming", 0)
+	f.json(t, "POST", fmt.Sprintf("/api/files/%d/collaborators", dest.ID), f.alice, map[string]any{"user_id": f.bobID, "permission": "write"}, 200)
+	tree := fixtureFolder(t, f, f.bob, "source", 0)
+	private := f.uploadTo(t, f.bob, "inside.txt", []byte("bytes"), tree.ID)
+	var receipt struct {
+		IDs []int64 `json:"new_ids"`
+	}
+	decode(t, f.json(t, "POST", "/api/files/copy", f.bob, map[string]any{"file_ids": []int64{tree.ID}, "target_parent_id": dest.ID}, 200), &receipt)
+	if len(receipt.IDs) != 1 {
+		t.Fatal("copy missing")
+	}
+	f.json(t, "GET", fmt.Sprintf("/api/files/%d/download", private.ID), f.alice, nil, 403)
+	f.json(t, "GET", fmt.Sprintf("/api/files?parent_id=%d", tree.ID), f.alice, nil, 403)
+	var listing filePageResponse
+	decode(t, f.json(t, "GET", fmt.Sprintf("/api/files?parent_id=%d", receipt.IDs[0]), f.alice, nil, 200), &listing)
+	if len(listing.Items) != 1 || listing.Items[0].ID == private.ID || listing.Items[0].UserID != f.bobID {
+		t.Fatal("copy descendants not published correctly")
+	}
+	if w := f.json(t, "GET", fmt.Sprintf("/api/files/%d/download", listing.Items[0].ID), f.alice, nil, 200); w.Body.String() != "bytes" {
+		t.Fatal("wrong child bytes")
+	}
+}
+
+func TestArchiveOverTreeLimitRejectsWithoutPartialOutput(t *testing.T) {
+	f := newFixture(t)
+	root := fixtureFolder(t, f, f.alice, "oversized", 0)
+	children := make([]model.File, 10000) // 10,001 entries including the root.
+	for i := range children {
+		children[i] = model.File{UserID: f.aliceID, ParentID: root.ID, Filename: fmt.Sprintf("private-%05d", i), IsFolder: 1}
+	}
+	if err := f.db.CreateInBatches(children, 500).Error; err != nil {
+		t.Fatal(err)
+	}
+	for _, out := range []*httptest.ResponseRecorder{archiveGet(f, root.ID), quotaJSON(f, "POST", "/api/files/batch-download", f.alice, map[string]any{"file_ids": []int64{root.ID}})} {
+		if out.Code != 409 || out.Body.Len() > 1024 || !strings.HasPrefix(out.Header().Get("Content-Type"), "application/json") || strings.Contains(out.Body.String(), "private-") {
+			t.Fatal("oversized archive published data or returned wrong error", out.Code, out.Body.Len())
 		}
 	}
 }
